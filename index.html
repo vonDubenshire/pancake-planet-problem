@@ -1,0 +1,2259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>The Family South Pole Challenge: Globe vs. Flat Disk</title>
+  <style>
+    /* ==========================================================================
+       CLEAN, BRIGHT, SPACIOUS LIGHT MODE DESIGN TOKENS
+       ========================================================================== */
+    :root {
+      --bg-page: #f4f7fb;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border-light: #e2e8f0;
+      --border-med: #cbd5e1;
+
+      --text-ink: #0f172a;
+      --text-body: #334155;
+      --text-muted: #64748b;
+
+      --emerald: #059669;
+      --emerald-bright: #10b981;
+      --emerald-bg: #ecfdf5;
+      --emerald-border: #a7f3d0;
+
+      --crimson: #dc2626;
+      --coral: #ea580c;
+      --crimson-bg: #fef2f2;
+      --crimson-border: #fecaca;
+
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --amber-border: #fde68a;
+
+      --blue: #0284c7;
+      --blue-bg: #f0f9ff;
+
+      --t1-color: #0284c7; /* Vivid Blue - Spencer */
+      --t2-color: #d97706; /* Rich Amber - Uncle Justin */
+      --t3-color: #db2777; /* Vivid Rose - Josh */
+
+      --radius-xl: 22px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+      --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.06);
+      --shadow-sticky: 0 -8px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.4;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+       MAIN LAYOUT — SPACIOUS BREATHING ROOM + STICKY BOTTOM CLEARANCE
+       ========================================================================== */
+    .app-shell {
+      max-width: 1640px;
+      margin: 0 auto;
+      padding: 16px 22px 130px; /* Bottom clearance for sticky slider bar */
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* ==========================================================================
+       SLIM, UNCLUTTERED TOP BAR
+       ========================================================================== */
+    .top-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      padding: 12px 18px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: clamp(1.1rem, 1.8vw, 1.55rem);
+      font-weight: 850;
+      letter-spacing: -0.02em;
+      color: var(--text-ink);
+    }
+
+    .tab-segmented {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-pill);
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: clamp(0.88rem, 1.15vw, 1.02rem);
+      font-weight: 800;
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-ink);
+    }
+
+    .tab-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-ink);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+    }
+
+    .top-utilities {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1.5px solid var(--border-med);
+      background: var(--bg-surface);
+      color: var(--text-ink);
+      font-size: 0.9rem;
+      font-weight: 800;
+      padding: 9px 14px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      min-height: 40px;
+    }
+
+    .pill-btn:hover {
+      background: var(--bg-subtle);
+      border-color: #94a3b8;
+    }
+
+    .pill-btn.guess-cta {
+      background: var(--amber-bg);
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .pill-btn.guess-cta:hover {
+      background: #fef3c7;
+    }
+
+    .pill-btn.gear-btn {
+      padding: 9px 12px;
+      color: var(--text-body);
+    }
+
+    .locked-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--amber-bg);
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .locked-pill.visible {
+      display: inline-flex;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       HERO SIDE-BY-SIDE MAPS (~80% OF SCREEN REAL ESTATE)
+       ========================================================================== */
+    .split-maps {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .map-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .map-card-head {
+      padding: 14px 20px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .map-title {
+      margin: 0;
+      font-size: clamp(1.05rem, 1.45vw, 1.38rem);
+      font-weight: 850;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .map-title.emerald { color: var(--emerald); }
+    .map-title.crimson { color: var(--crimson); }
+
+    .map-hint {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .auto-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      color: var(--text-body);
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .auto-toggle input {
+      accent-color: var(--emerald);
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      height: clamp(340px, 56vh, 620px);
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .canvas-stage canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    .globe-stage canvas {
+      cursor: grab;
+    }
+
+    .globe-stage canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Clean Floating Overlay Badges on Maps */
+    .map-badge {
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%) translateY(8px);
+      width: calc(100% - 32px);
+      max-width: 520px;
+      padding: 13px 18px;
+      border-radius: var(--radius-lg);
+      font-weight: 850;
+      font-size: clamp(0.95rem, 1.25vw, 1.18rem);
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 5;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+    }
+
+    .map-badge.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .map-badge.celebrate {
+      background: var(--emerald);
+      color: #ffffff;
+      border: 2px solid #6ee7b7;
+    }
+
+    .map-badge.alert {
+      background: var(--crimson);
+      color: #ffffff;
+      border: 2px solid #fca5a5;
+    }
+
+    /* Subtle Flight Fuel Pill (Tab 2 only) */
+    .flight-fuel-pill {
+      position: absolute;
+      top: 10px;
+      right: 16px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-pill);
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text-ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      pointer-events: none;
+    }
+
+    .fuel-track {
+      width: 72px;
+      height: 9px;
+      background: #e2e8f0;
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .fuel-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: var(--radius-pill);
+      transition: width 0.08s linear, background-color 0.2s ease;
+    }
+
+    /* ==========================================================================
+       ONE BIG READOUT DIRECTLY UNDER EACH MAP
+       ========================================================================== */
+    .big-readout {
+      padding: 16px 20px 20px;
+      border-top: 1px solid var(--border-light);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .big-readout.emerald { background: var(--emerald-bg); }
+    .big-readout.crimson { background: var(--crimson-bg); }
+
+    .readout-line {
+      font-size: clamp(1.25rem, 2.2vw, 2.05rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--text-ink);
+      line-height: 1.2;
+    }
+
+    .big-readout.emerald .readout-num { color: var(--emerald); }
+    .big-readout.crimson .readout-num { color: var(--crimson); }
+
+    .readout-sub {
+      font-size: clamp(0.88rem, 1.1vw, 1.02rem);
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       TAB 2 ROUTE SWITCHER (CLEAN PILLS)
+       ========================================================================== */
+    .route-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .route-pill {
+      appearance: none;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 12px 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .route-pill:hover {
+      border-color: #94a3b8;
+    }
+
+    .route-pill.active {
+      border-color: var(--blue);
+      background: var(--blue-bg);
+      box-shadow: 0 4px 16px rgba(2, 132, 199, 0.14);
+    }
+
+    .route-pill-title {
+      font-size: clamp(0.96rem, 1.25vw, 1.15rem);
+      font-weight: 850;
+      color: var(--text-ink);
+    }
+
+    .route-pill-meta {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       CLEAN LIGHT-MODE PUNCHLINE BANNER
+       ========================================================================== */
+    .punchline-card {
+      background: var(--amber-bg);
+      border: 1.5px solid #fcd34d;
+      border-left: 6px solid #f59e0b;
+      border-radius: var(--radius-lg);
+      padding: 18px 24px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .punchline-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #b45309;
+      margin-bottom: 6px;
+    }
+
+    .punchline-text {
+      margin: 0;
+      font-size: clamp(1rem, 1.35vw, 1.24rem);
+      font-weight: 750;
+      color: #451a03;
+      line-height: 1.5;
+    }
+
+    /* ==========================================================================
+       STICKY BOTTOM SLIDER BAR (MOBILE + DESKTOP + TV)
+       ========================================================================== */
+    .sticky-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1.5px solid var(--border-light);
+      box-shadow: var(--shadow-sticky);
+      padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+    }
+
+    .dock-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: none;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .dock-inner.active {
+      display: flex;
+    }
+
+    .dock-btns {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: none;
+      background: var(--emerald);
+      color: #ffffff;
+      font-size: clamp(0.95rem, 1.2vw, 1.1rem);
+      font-weight: 850;
+      padding: 12px 22px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      min-height: 46px;
+      min-width: 132px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.28);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-primary:hover { background: #047857; }
+
+    .btn-primary.playing {
+      background: var(--amber);
+      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.28);
+    }
+
+    .btn-primary.blue {
+      background: var(--blue);
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.28);
+    }
+
+    .btn-primary.blue:hover { background: #0369a1; }
+
+    .btn-icon-reset {
+      appearance: none;
+      border: 1.5px solid var(--border-med);
+      background: var(--bg-surface);
+      color: var(--text-body);
+      font-size: 1.05rem;
+      font-weight: 800;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease;
+    }
+
+    .btn-icon-reset:hover { background: var(--bg-subtle); }
+
+    .dock-slider-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .dock-slider-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .dock-label {
+      font-size: clamp(0.88rem, 1.15vw, 1.05rem);
+      font-weight: 800;
+      color: var(--text-ink);
+    }
+
+    .dock-val {
+      font-size: clamp(0.92rem, 1.2vw, 1.12rem);
+      font-weight: 900;
+      color: var(--emerald);
+      white-space: nowrap;
+    }
+
+    .dock-val.blue { color: var(--blue); }
+
+    input[type="range"].clean-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 12px;
+      border-radius: var(--radius-pill);
+      background: #e2e8f0;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].clean-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--emerald);
+      border: 3px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+
+    input[type="range"].clean-slider::-moz-range-thumb {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--emerald);
+      border: 3px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.25);
+      cursor: pointer;
+    }
+
+    input[type="range"].clean-slider.blue-slider::-webkit-slider-thumb { background: var(--blue); }
+    input[type="range"].clean-slider.blue-slider::-moz-range-thumb { background: var(--blue); }
+
+    /* ==========================================================================
+       CLEAN LIGHT-MODE MODALS (LOCK GUESS + EDIT NAMES GEAR)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-xl);
+      max-width: 600px;
+      width: 100%;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .modal-kicker {
+      font-size: 0.85rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--amber);
+    }
+
+    .modal-heading {
+      margin: 0;
+      font-size: clamp(1.18rem, 2vw, 1.55rem);
+      font-weight: 850;
+      color: var(--text-ink);
+      line-height: 1.35;
+    }
+
+    .modal-choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .choice-btn {
+      appearance: none;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 16px 14px;
+      font-size: 1.05rem;
+      font-weight: 850;
+      color: #ffffff;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .choice-btn:active { transform: scale(0.98); }
+    .choice-btn.closer { background: var(--emerald); }
+    .choice-btn.apart { background: var(--crimson); }
+
+    .name-edit-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .name-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 14px;
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      border-left: 5px solid var(--t1-color);
+    }
+
+    .name-row.t2 { border-left-color: var(--t2-color); }
+    .name-row.t3 { border-left-color: var(--t3-color); }
+
+    .name-row label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .name-row input {
+      border: 1.5px solid var(--border-med);
+      background: var(--bg-surface);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-ink);
+      outline: none;
+    }
+
+    .name-row input:focus {
+      border-color: var(--blue);
+    }
+
+    .modal-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .text-link-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 8px 4px;
+    }
+
+    .text-link-btn:hover { color: var(--text-ink); }
+
+    /* ==========================================================================
+       RESPONSIVE BREAKPOINTS (MOBILE & TABLET)
+       ========================================================================== */
+    @media (max-width: 980px) {
+      .split-maps {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .canvas-stage {
+        height: clamp(250px, 42vh, 420px);
+      }
+    }
+
+    @media (max-width: 680px) {
+      .app-shell {
+        padding: 8px 8px 118px;
+        gap: 8px;
+      }
+      .top-bar {
+        padding: 8px 10px;
+        gap: 8px;
+        border-radius: var(--radius-lg);
+      }
+      .app-title {
+        font-size: 0.98rem;
+      }
+      .top-utilities {
+        gap: 6px;
+      }
+      .pill-btn {
+        font-size: 0.76rem;
+        padding: 6px 10px;
+        min-height: 32px;
+      }
+      .locked-pill {
+        font-size: 0.74rem;
+        padding: 5px 9px;
+      }
+      .tab-segmented {
+        width: 100%;
+        order: 3;
+      }
+      .tab-btn {
+        flex: 1;
+        padding: 7px 6px;
+        font-size: 0.8rem;
+      }
+      .tab-panel {
+        gap: 8px;
+      }
+      /* Keep both maps 50/50 side-by-side above the sticky slider with zero scrolling */
+      .split-maps {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .map-card {
+        border-radius: var(--radius-lg);
+      }
+      .map-card-head {
+        padding: 8px 8px 4px;
+        gap: 4px;
+      }
+      .map-title {
+        font-size: 0.8rem;
+        gap: 4px;
+        line-height: 1.2;
+      }
+      .map-hint {
+        display: none;
+      }
+      .canvas-stage {
+        height: clamp(185px, 34vh, 290px);
+      }
+      .map-badge {
+        bottom: 6px;
+        width: calc(100% - 12px);
+        padding: 6px 8px;
+        border-radius: 10px;
+        font-size: 0.72rem;
+        line-height: 1.25;
+      }
+      .flight-fuel-pill {
+        top: 4px;
+        right: 6px;
+        padding: 3px 7px;
+        font-size: 0.7rem;
+        gap: 5px;
+      }
+      .fuel-track {
+        width: 34px;
+        height: 7px;
+      }
+      .big-readout {
+        padding: 8px 6px 10px;
+        gap: 2px;
+      }
+      .readout-line {
+        font-size: 0.9rem;
+        line-height: 1.2;
+      }
+      .readout-sub {
+        font-size: 0.68rem;
+        line-height: 1.25;
+      }
+      .route-bar {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .route-pill {
+        padding: 8px 9px;
+        border-radius: var(--radius-md);
+      }
+      .route-pill-title {
+        font-size: 0.76rem;
+        line-height: 1.25;
+      }
+      .route-pill-meta {
+        font-size: 0.68rem;
+        line-height: 1.25;
+      }
+      .modal-choices {
+        grid-template-columns: 1fr;
+      }
+      .punchline-card {
+        padding: 12px 14px;
+      }
+      .punchline-text {
+        font-size: 0.88rem;
+      }
+      .sticky-dock {
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      }
+      .dock-inner {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .dock-slider-wrap {
+        order: -1;
+        flex: 1 0 100%;
+        gap: 4px;
+      }
+      .dock-label,
+      .dock-val {
+        font-size: 0.84rem;
+      }
+      .dock-btns {
+        width: 100%;
+      }
+      .btn-primary {
+        flex: 1;
+        min-height: 40px;
+        padding: 8px 14px;
+        font-size: 0.9rem;
+      }
+      .btn-icon-reset {
+        width: 40px;
+        height: 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ======================================================================
+         SLIM TOP BAR (TITLE + TABS + GUESS CTA + TINY EDIT NAMES GEAR)
+         ====================================================================== -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <h1 class="app-title">🌍 Family South Pole Challenge</h1>
+      </div>
+
+      <nav class="tab-segmented" role="tablist">
+        <button id="tabBtn1" class="tab-btn active" role="tab" aria-selected="true">🧭 3-Cousin Compass</button>
+        <button id="tabBtn2" class="tab-btn" role="tab" aria-selected="false">✈️ $100 Flight Bet</button>
+      </nav>
+
+      <div class="top-utilities">
+        <span id="lockedGuessPill" class="locked-pill"></span>
+        <button id="openGuessBtn" class="pill-btn guess-cta">🔒 <span id="guessBtnLabel">Lock Spencer's Guess</span></button>
+        <button id="openNamesBtn" class="pill-btn gear-btn" title="Edit Traveler Names">⚙️ Edit Names</button>
+      </div>
+    </header>
+
+    <!-- ======================================================================
+         TAB 1: THE 3-COUSIN COMPASS CHALLENGE (MAPS TAKE ~80% OF SCREEN)
+         ====================================================================== -->
+    <section id="tabPanel1" class="tab-panel active">
+      <div class="split-maps">
+        <!-- LEFT: 3D GLOBE -->
+        <article class="map-card">
+          <div class="map-card-head">
+            <h2 class="map-title emerald">🌐 Reality: 3D Spherical Earth</h2>
+            <div class="map-hint">
+              <span>Drag to spin</span>
+              <label class="auto-toggle">
+                <input id="autoFollowToggle" type="checkbox" checked />
+                <span>Follow South</span>
+              </label>
+            </div>
+          </div>
+          <div class="canvas-stage globe-stage">
+            <canvas id="globeCanvas1"></canvas>
+            <div id="globeSouthBadge" class="map-badge celebrate">
+              🎉 0 Miles Apart! Clell is waiting at the South Pole with cold drinks! 🧊🥤
+            </div>
+          </div>
+          <div class="big-readout emerald">
+            <div class="readout-line tabular">
+              Distance Between Us: <span id="globeBigDist" class="readout-num">8,285 miles</span>
+            </div>
+            <div id="globeSubNote" class="readout-sub">Heading locked 180° Due South • Triangle shrinks to a single dot</div>
+          </div>
+        </article>
+
+        <!-- RIGHT: FLAT DISK -->
+        <article class="map-card">
+          <div class="map-card-head">
+            <h2 class="map-title crimson">💿 Flat Disk Map (Gleason)</h2>
+            <div class="map-hint"><span>North Pole Center • Outer Ice Ring</span></div>
+          </div>
+          <div class="canvas-stage">
+            <canvas id="flatCanvas1"></canvas>
+            <div id="flatSouthBadge" class="map-badge alert">
+              🚨 ~20,000 Miles Apart! Stranded across opposite sides of the outer ice wall!
+            </div>
+          </div>
+          <div class="big-readout crimson">
+            <div class="readout-line tabular">
+              Distance Between Us: <span id="flatBigDist" class="readout-num">9,931 miles</span>
+            </div>
+            <div id="flatSubNote" class="readout-sub">Moving Due South = outward like bicycle spokes</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         TAB 2: THE $100 SOUTHERN FLIGHT BET
+         ====================================================================== -->
+    <section id="tabPanel2" class="tab-panel">
+      <div class="route-bar">
+        <button id="routeBtn0" class="route-pill active">
+          <span class="route-pill-title">✈️ Santiago (SCL) → Sydney (SYD) • Qantas QF28</span>
+          <span class="route-pill-meta">Real nonstop Boeing 787-9: 14h 10m (South Pacific)</span>
+        </button>
+        <button id="routeBtn1" class="route-pill">
+          <span class="route-pill-title">✈️ Sydney (SYD) → Johannesburg (JNB) • Qantas QF63</span>
+          <span class="route-pill-meta">Real nonstop Airbus A380-800: 14h 30m (Southern Indian Ocean)</span>
+        </button>
+      </div>
+
+      <div class="split-maps">
+        <!-- LEFT: 3D GLOBE FLIGHT -->
+        <article class="map-card">
+          <div class="map-card-head">
+            <h2 class="map-title emerald">🌐 Reality: 3D Globe Flight</h2>
+            <div class="map-hint"><span>Drag to spin • 550 mph Cruise</span></div>
+          </div>
+          <div class="canvas-stage globe-stage">
+            <div class="flight-fuel-pill tabular">
+              <span>⛽</span>
+              <div class="fuel-track"><div id="globeFuelBar" class="fuel-fill" style="background:#10b981;"></div></div>
+              <span id="globeFuelPct">100%</span>
+            </div>
+            <canvas id="globeCanvas2"></canvas>
+            <div id="globeFlightBadge" class="map-badge celebrate">
+              ✅ LANDED ON TIME! (14h 10m) — Safe Fuel Reserve
+            </div>
+          </div>
+          <div class="big-readout emerald">
+            <div class="readout-line tabular">
+              Globe Flight: <span id="globeFlightBig" class="readout-num">7,046 miles</span>
+            </div>
+            <div id="globeFlightSub" class="readout-sub tabular">Flown: 0 mi • Matches real 14h 10m nonstop flight</div>
+          </div>
+        </article>
+
+        <!-- RIGHT: FLAT DISK FLIGHT -->
+        <article class="map-card">
+          <div class="map-card-head">
+            <h2 class="map-title crimson">💿 Flat Disk Straight-Line Flight</h2>
+            <div class="map-hint"><span id="flatAircraftHint">Same 787-9 • 8,800 mi Max Range</span></div>
+          </div>
+          <div class="canvas-stage">
+            <div class="flight-fuel-pill tabular">
+              <span>⛽</span>
+              <div class="fuel-track"><div id="flatFuelBar" class="fuel-fill" style="background:#ea580c;"></div></div>
+              <span id="flatFuelPct">100%</span>
+            </div>
+            <canvas id="flatCanvas2"></canvas>
+            <div id="flatFlightBadge" class="map-badge alert">
+              🔥 OUT OF FUEL HALFWAY! Plane crashes over North America!
+            </div>
+          </div>
+          <div class="big-readout crimson">
+            <div class="readout-line tabular">
+              Flat Disk Flight: <span id="flatFlightBig" class="readout-num">15,948 miles</span>
+            </div>
+            <div id="flatFlightSub" class="readout-sub tabular">Flown: 0 mi • Exceeds 787-9 max fuel range (30+ hrs needed!)</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         BOTTOM PUNCHLINE BANNER
+         ====================================================================== -->
+    <footer class="punchline-card">
+      <span class="punchline-label">💡 The Bottom Line</span>
+      <p class="punchline-text">
+        "For the flat map to be true, a compass pointing 'South' isn't pointing to a pole at all—it means Spencer, Justin, and Josh walking straight south end up further apart than any two cities on Earth. Yet anyone can book flights from Santiago to Sydney and watch the flight times match the shrinking bottom of a globe, not a giant 60,000-mile outer rim."
+      </p>
+    </footer>
+  </div>
+
+  <!-- ========================================================================
+       STICKY BOTTOM SLIDER & PLAY BAR (PINNED CLEANLY ON MOBILE & TV)
+       ======================================================================== -->
+  <div class="sticky-dock">
+    <!-- Tab 1 Sticky Controls -->
+    <div id="dockTab1" class="dock-inner active">
+      <div class="dock-btns">
+        <button id="playCompassBtn" class="btn-primary">▶ Play</button>
+        <button id="resetCompassBtn" class="btn-icon-reset" title="Reset to Equator">↺</button>
+      </div>
+      <div class="dock-slider-wrap">
+        <div class="dock-slider-meta">
+          <span class="dock-label">Drive Due South (0° to 90°S)</span>
+          <span id="latReadout" class="dock-val tabular">0° Equator</span>
+        </div>
+        <input id="latSlider" class="clean-slider" type="range" min="0" max="90" step="0.2" value="0" />
+      </div>
+    </div>
+
+    <!-- Tab 2 Sticky Controls -->
+    <div id="dockTab2" class="dock-inner">
+      <div class="dock-btns">
+        <button id="playFlightBtn" class="btn-primary blue">✈️ Fly at 550 mph</button>
+        <button id="resetFlightBtn" class="btn-icon-reset" title="Reset Flight">↺</button>
+      </div>
+      <div class="dock-slider-wrap">
+        <div class="dock-slider-meta">
+          <span class="dock-label">Flight Timeline (550 mph Cruise)</span>
+          <span id="flightTimeReadout" class="dock-val blue tabular">0h 00m elapsed</span>
+        </div>
+        <input id="flightSlider" class="clean-slider blue-slider" type="range" min="0" max="100" step="0.1" value="0" />
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 1: LOCK SPENCER'S GUESS FIRST
+       ======================================================================== -->
+  <div id="guessModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <span class="modal-kicker">🧭 Lock Prediction First</span>
+      <p id="modalQuestionText" class="modal-heading">
+        Question for Spencer: All 3 of you hold an old-school magnetic compass locked on Due South (180°) and drive straight without ever turning the wheel. Do you get closer together, or drift further apart?
+      </p>
+      <div class="modal-choices">
+        <button id="chooseCloserBtn" class="choice-btn closer">🤝 Get Closer Together</button>
+        <button id="chooseApartBtn" class="choice-btn apart">↔️ Drift Further Apart</button>
+      </div>
+      <div class="modal-foot">
+        <span></span>
+        <button id="closeGuessModalBtn" class="pill-btn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: EDIT TRAVELER NAMES (HIDDEN BEHIND TINY GEAR ICON)
+       ======================================================================== -->
+  <div id="namesModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <span class="modal-kicker">⚙️ Edit Family Names</span>
+      <h3 class="modal-heading">Swap in anyone in the room (e.g., Andy Kerley, Aunt Teresa, Jill):</h3>
+      <div class="name-edit-list">
+        <div class="name-row t1">
+          <label for="nameInput0">Traveler 1 • Quito, Ecuador (0.22°S, 78.51°W)</label>
+          <input id="nameInput0" type="text" value="Spencer" maxlength="20" />
+        </div>
+        <div class="name-row t2">
+          <label for="nameInput1">Traveler 2 • Nairobi, Kenya (1.29°S, 36.82°E)</label>
+          <input id="nameInput1" type="text" value="Uncle Justin" maxlength="20" />
+        </div>
+        <div class="name-row t3">
+          <label for="nameInput2">Traveler 3 • Singapore (1.28°N, 103.85°E)</label>
+          <input id="nameInput2" type="text" value="Josh" maxlength="20" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="restoreNamesBtn" class="text-link-btn">↺ Restore Spencer, Justin & Josh</button>
+        <button id="closeNamesModalBtn" class="btn-primary" style="min-width:110px;">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         GEOGRAPHY & PROJECTION CONSTANTS (ZERO EXTERNAL DEPENDENCIES)
+         ====================================================================== */
+      const EARTH_RADIUS_MI = 3958.8;
+      const DISK_RADIUS_MI = 12430; // North Pole (90N) to Outer Ice Rim (90S)
+      const DEG2RAD = Math.PI / 180;
+      const RAD2DEG = 180 / Math.PI;
+
+      // Clean, recognizable continent outlines [lat, lon]
+      const CONTINENTS = [
+        {
+          name: "North America",
+          coords: [
+            [70, -162], [71, -156], [69, -135], [68, -110], [63, -92], [59, -94],
+            [52, -80], [60, -64], [52, -55], [45, -60], [41, -70], [35, -75],
+            [25, -80], [29, -85], [29, -95], [20, -97], [21, -87], [15, -84],
+            [9, -78], [8, -83], [15, -93], [22, -106], [32, -117], [40, -124],
+            [49, -125], [58, -137], [60, -150], [55, -162], [62, -166], [66, -168]
+          ]
+        },
+        {
+          name: "Greenland",
+          coords: [[82, -32], [78, -18], [70, -22], [60, -44], [66, -54], [76, -68], [81, -55]]
+        },
+        {
+          name: "South America",
+          coords: [
+            [11, -75], [10, -62], [5, -52], [0, -50], [-6, -35], [-15, -39],
+            [-23, -43], [-34, -53], [-42, -64], [-54, -68], [-55, -71], [-46, -75],
+            [-33, -72], [-18, -71], [-5, -81], [2, -79], [8, -77]
+          ]
+        },
+        {
+          name: "Europe",
+          coords: [
+            [36, -9], [43, -9], [48, -4], [51, 2], [54, 8], [58, 6], [64, 10],
+            [70, 20], [70, 30], [65, 40], [58, 42], [48, 40], [45, 30], [40, 26],
+            [37, 22], [41, 16], [44, 9], [42, 3], [36, -5]
+          ]
+        },
+        {
+          name: "Africa",
+          coords: [
+            [35, -6], [37, 10], [32, 15], [31, 32], [22, 37], [12, 44], [11, 51],
+            [2, 45], [-10, 40], [-26, 33], [-34, 25], [-34, 18], [-22, 14],
+            [-6, 12], [4, 9], [5, -4], [10, -15], [16, -17], [28, -13]
+          ]
+        },
+        {
+          name: "Madagascar",
+          coords: [[-12, 49], [-16, 50], [-25, 47], [-25, 44], [-16, 44]]
+        },
+        {
+          name: "Asia",
+          coords: [
+            [40, 27], [42, 41], [48, 46], [58, 52], [68, 60], [72, 80], [74, 110],
+            [70, 140], [66, 172], [60, 165], [52, 156], [54, 140], [43, 135],
+            [38, 128], [31, 122], [22, 114], [18, 106], [10, 105], [13, 100],
+            [18, 95], [22, 90], [20, 85], [8, 77], [22, 69], [25, 62],
+            [26, 56], [13, 45], [28, 35], [36, 36]
+          ]
+        },
+        {
+          name: "Southeast Asia",
+          coords: [[5, 95], [0, 104], [-6, 106], [-8, 115], [-6, 120], [1, 118], [5, 115], [2, 102]]
+        },
+        {
+          name: "Japan",
+          coords: [[44, 145], [40, 142], [34, 136], [31, 130], [35, 132], [41, 140]]
+        },
+        {
+          name: "Australia",
+          coords: [
+            [-12, 131], [-12, 136], [-15, 136], [-12, 142], [-20, 149], [-28, 153],
+            [-37, 150], [-38, 141], [-35, 136], [-32, 128], [-34, 115], [-22, 114],
+            [-16, 123]
+          ]
+        },
+        {
+          name: "New Zealand",
+          coords: [[-35, 173], [-38, 178], [-46, 168], [-44, 166], [-39, 174]]
+        },
+        {
+          name: "Antarctica",
+          isAntarctica: true,
+          coords: [
+            [-64, -60], [-72, -62], [-75, -40], [-71, -15], [-70, 10], [-68, 40],
+            [-67, 70], [-66, 100], [-67, 135], [-72, 165], [-77, 175], [-78, -160],
+            [-74, -125], [-72, -95], [-68, -72]
+          ]
+        }
+      ];
+
+      /* ======================================================================
+         APPLICATION STATE
+         ====================================================================== */
+      const state = {
+        activeTab: 1,
+        travelers: [
+          { name: "Spencer", city: "Quito", startLat: -0.22, lon: -78.51, color: "#0284c7" },
+          { name: "Uncle Justin", city: "Nairobi", startLat: -1.29, lon: 36.82, color: "#d97706" },
+          { name: "Josh", city: "Singapore", startLat: 1.28, lon: 103.85, color: "#db2777" }
+        ],
+        lockedGuess: null,
+        southProgress: 0, // 0 to 90 degrees south
+        compassPlaying: false,
+        autoFollowSouth: true,
+
+        // Start tilted slightly south so all 3 travelers & the shrinking triangle are super clear
+        globe1: { lat: -36, lon: 14, dragging: false, lastX: 0, lastY: 0 },
+
+        // Tab 2: Flights
+        routeIdx: 0,
+        routes: [
+          {
+            id: "QF28",
+            airline: "Qantas QF28 (Boeing 787-9)",
+            shortAircraft: "Boeing 787-9",
+            maxRangeMiles: 8800,
+            from: { code: "SCL", city: "Santiago", lat: -33.39, lon: -70.79 },
+            to: { code: "SYD", city: "Sydney", lat: -33.95, lon: 151.18 },
+            scheduleText: "14h 10m",
+            scheduleHours: 14.167,
+            globeMiles: 7046,
+            flatOverLabel: "Cuts over USA / North America!",
+            crashRegion: "halfway over North America",
+            crashDetail: "30+ hrs needed — exceeds 787-9 fuel range!",
+            defaultCam: { lat: -48, lon: -140 }
+          },
+          {
+            id: "QF63",
+            airline: "Qantas QF63 (Airbus A380-800)",
+            shortAircraft: "Airbus A380-800",
+            maxRangeMiles: 9200,
+            from: { code: "SYD", city: "Sydney", lat: -33.95, lon: 151.18 },
+            to: { code: "JNB", city: "Johannesburg", lat: -26.14, lon: 28.25 },
+            scheduleText: "14h 30m",
+            scheduleHours: 14.5,
+            globeMiles: 6888,
+            flatOverLabel: "Cuts straight over Asia!",
+            crashRegion: "halfway over Asia",
+            crashDetail: "26+ hrs needed — exceeds A380-800 fuel range!",
+            defaultCam: { lat: -45, lon: 88 }
+          }
+        ],
+        flightPlaying: false,
+        flightProgress: 0,
+        maxSimHours: 18.0,
+        planeSpeedMph: 550,
+        globe2: { lat: -48, lon: -140, dragging: false, lastX: 0, lastY: 0 }
+      };
+
+      /* ======================================================================
+         MATH & PROJECTION HELPERS
+         ====================================================================== */
+      function latLonToVec3(latDeg, lonDeg) {
+        const lat = latDeg * DEG2RAD;
+        const lon = lonDeg * DEG2RAD;
+        return {
+          x: Math.cos(lat) * Math.sin(lon),
+          y: Math.sin(lat),
+          z: Math.cos(lat) * Math.cos(lon)
+        };
+      }
+
+      function projectGlobe(latDeg, lonDeg, camLat, camLon, cx, cy, R) {
+        const lat = latDeg * DEG2RAD;
+        const lon = lonDeg * DEG2RAD;
+        const cLat = camLat * DEG2RAD;
+        const cLon = camLon * DEG2RAD;
+        const dLon = lon - cLon;
+
+        const cosLat = Math.cos(lat);
+        const sinLat = Math.sin(lat);
+        const cosCLat = Math.cos(cLat);
+        const sinCLat = Math.sin(cLat);
+
+        const z = sinCLat * sinLat + cosCLat * cosLat * Math.cos(dLon);
+        const x = cosLat * Math.sin(dLon);
+        const y = cosCLat * sinLat - sinCLat * cosLat * Math.cos(dLon);
+
+        return { x: cx + x * R, y: cy - y * R, nx: x, ny: -y, z: z, visible: z >= 0 };
+      }
+
+      // Project onto globe, clamping slightly back-facing triangle vertices onto the limb edge
+      function projectGlobeClamped(latDeg, lonDeg, camLat, camLon, cx, cy, R) {
+        const p = projectGlobe(latDeg, lonDeg, camLat, camLon, cx, cy, R);
+        if (p.z >= 0) return p;
+        const len = Math.hypot(p.nx, p.ny) || 1;
+        return {
+          x: cx + (p.nx / len) * R,
+          y: cy + (p.ny / len) * R,
+          z: 0,
+          visible: false
+        };
+      }
+
+      function projectFlat(latDeg, lonDeg, cx, cy, R) {
+        const rn = (90 - latDeg) / 180;
+        const lonRad = lonDeg * DEG2RAD;
+        return {
+          x: cx + rn * R * Math.sin(lonRad),
+          y: cy + rn * R * Math.cos(lonRad),
+          rn: rn
+        };
+      }
+
+      function flatDistanceMiles(lat1, lon1, lat2, lon2) {
+        const r1 = ((90 - lat1) / 180) * DISK_RADIUS_MI;
+        const r2 = ((90 - lat2) / 180) * DISK_RADIUS_MI;
+        const x1 = r1 * Math.sin(lon1 * DEG2RAD);
+        const y1 = r1 * Math.cos(lon1 * DEG2RAD);
+        const x2 = r2 * Math.sin(lon2 * DEG2RAD);
+        const y2 = r2 * Math.cos(lon2 * DEG2RAD);
+        return Math.hypot(x2 - x1, y2 - y1);
+      }
+
+      function greatCircleMiles(lat1, lon1, lat2, lon2) {
+        const f1 = lat1 * DEG2RAD;
+        const f2 = lat2 * DEG2RAD;
+        const df = (lat2 - lat1) * DEG2RAD;
+        const dl = (lon2 - lon1) * DEG2RAD;
+        const a = Math.sin(df / 2) ** 2 + Math.cos(f1) * Math.cos(f2) * Math.sin(dl / 2) ** 2;
+        return 2 * EARTH_RADIUS_MI * Math.asin(Math.min(1, Math.sqrt(a)));
+      }
+
+      function slerpLatLon(lat1, lon1, lat2, lon2, t) {
+        const v1 = latLonToVec3(lat1, lon1);
+        const v2 = latLonToVec3(lat2, lon2);
+        let dot = Math.max(-1, Math.min(1, v1.x * v2.x + v1.y * v2.y + v1.z * v2.z));
+        const omega = Math.acos(dot);
+        if (omega < 1e-6) return { lat: lat1, lon: lon1 };
+        const sinO = Math.sin(omega);
+        const w1 = Math.sin((1 - t) * omega) / sinO;
+        const w2 = Math.sin(t * omega) / sinO;
+        const x = w1 * v1.x + w2 * v2.x;
+        const y = w1 * v1.y + w2 * v2.y;
+        const z = w1 * v1.z + w2 * v2.z;
+        return {
+          lat: Math.asin(Math.max(-1, Math.min(1, y))) * RAD2DEG,
+          lon: Math.atan2(x, z) * RAD2DEG
+        };
+      }
+
+      function fmtMiles(mi) {
+        return Math.round(mi).toLocaleString("en-US") + " miles";
+      }
+
+      function fmtHours(h) {
+        const hrs = Math.floor(h);
+        const mins = Math.round((h - hrs) * 60);
+        return mins === 60 ? `${hrs + 1}h 00m` : `${hrs}h ${String(mins).padStart(2, "0")}m`;
+      }
+
+      /* ======================================================================
+         HIGH-DPI CANVAS MANAGEMENT
+         ====================================================================== */
+      const canvases = {
+        globe1: document.getElementById("globeCanvas1"),
+        flat1: document.getElementById("flatCanvas1"),
+        globe2: document.getElementById("globeCanvas2"),
+        flat2: document.getElementById("flatCanvas2")
+      };
+
+      function prepCanvas(canvas) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return null;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.round(rect.width * dpr);
+        const h = Math.round(rect.height * dpr);
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w: rect.width, h: rect.height };
+      }
+
+      /* ======================================================================
+         DEAD-SIMPLE LIGHT MODE MAP RENDERERS (LIGHT-GRAY CONTINENTS + DASHED EQUATOR)
+         ====================================================================== */
+      function drawCleanGlobeBase(ctx, w, h, camLat, camLon) {
+        ctx.clearRect(0, 0, w, h);
+        const cx = w / 2;
+        const cy = h / 2;
+        const R = Math.min(w, h) * 0.43;
+
+        // Soft drop shadow beneath sphere
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy + 5, R * 1.01, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.06)";
+        ctx.fill();
+        ctx.restore();
+
+        // Bright, airy sky-water sphere gradient
+        const ocean = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.08, cx, cy, R);
+        ocean.addColorStop(0, "#f8fbff");
+        ocean.addColorStop(0.7, "#e6f2fc");
+        ocean.addColorStop(1, "#cfe5fa");
+        ctx.fillStyle = ocean;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.clip();
+
+        // Clean Light-Gray Continents ONLY (zero grid clutter)
+        for (const cont of CONTINENTS) {
+          const pts = cont.coords;
+          ctx.beginPath();
+          let anyVisible = false;
+          let started = false;
+          for (let i = 0; i <= pts.length; i++) {
+            const [lat, lon] = pts[i % pts.length];
+            const p = projectGlobe(lat, lon, camLat, camLon, cx, cy, R);
+            if (p.z > -0.15) {
+              anyVisible = true;
+              if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+              else ctx.lineTo(p.x, p.y);
+            } else {
+              started = false;
+            }
+          }
+          if (anyVisible) {
+            ctx.fillStyle = cont.isAntarctica ? "#e2e8f0" : "#cbd5e1";
+            ctx.fill();
+            ctx.strokeStyle = cont.isAntarctica ? "#94a3b8" : "#94a3b8";
+            ctx.lineWidth = 1.1;
+            ctx.stroke();
+          }
+        }
+
+        // Clear Dashed Equator Line (0°)
+        ctx.beginPath();
+        let started = false;
+        for (let lon = -180; lon <= 180; lon += 3) {
+          const p = projectGlobe(0, lon, camLat, camLon, cx, cy, R);
+          if (p.visible) {
+            if (!started) { ctx.moveTo(p.x, p.y); started = true; }
+            else ctx.lineTo(p.x, p.y);
+          } else {
+            started = false;
+          }
+        }
+        ctx.strokeStyle = "#3b82f6";
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([8, 6]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Equator label near front meridian
+        const compact = Math.min(w, h) < 250;
+        const eqLabelP = projectGlobe(0, camLon, camLat, camLon, cx, cy, R);
+        if (eqLabelP.visible && eqLabelP.z > 0.25) {
+          ctx.font = `800 ${compact ? 9 : 11}px sans-serif`;
+          ctx.fillStyle = "#1d4ed8";
+          ctx.textAlign = "center";
+          ctx.fillText(compact ? "EQUATOR" : "EQUATOR (0°)", eqLabelP.x, eqLabelP.y - 6);
+        }
+
+        // South Pole pinpoint
+        const sp = projectGlobe(-90, 0, camLat, camLon, cx, cy, R);
+        if (sp.visible) {
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, compact ? 3.5 : 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = "#059669";
+          ctx.fill();
+          ctx.font = `800 ${compact ? 9 : 11}px sans-serif`;
+          ctx.fillStyle = "#047857";
+          ctx.textAlign = "center";
+          ctx.fillText("SOUTH POLE", sp.x, sp.y + (compact ? 13 : 16));
+        }
+
+        ctx.restore();
+
+        // Crisp subtle sphere outline
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.strokeStyle = "#93c5fd";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        return { cx, cy, R };
+      }
+
+      function drawCleanFlatBase(ctx, w, h) {
+        ctx.clearRect(0, 0, w, h);
+        const cx = w / 2;
+        const cy = h / 2;
+        const R = Math.min(w, h) * 0.415;
+
+        // Clean Outer Ice Ring (Antarctica Rim)
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 1.075, 0, Math.PI * 2);
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fill();
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Bright Ocean Disk
+        const ocean = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+        ocean.addColorStop(0, "#f8fbff");
+        ocean.addColorStop(1, "#e6f2fc");
+        ctx.fillStyle = ocean;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Inner edge of Ice Ring
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Clean Light-Gray Continents ONLY
+        for (const cont of CONTINENTS) {
+          if (cont.isAntarctica) continue;
+          ctx.beginPath();
+          cont.coords.forEach(([lat, lon], idx) => {
+            const p = projectFlat(lat, lon, cx, cy, R);
+            if (idx === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          });
+          ctx.closePath();
+          ctx.fillStyle = "#cbd5e1";
+          ctx.fill();
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+        }
+
+        // Clear Dashed Equator Ring (Halfway out)
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 0.5, 0, Math.PI * 2);
+        ctx.strokeStyle = "#3b82f6";
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([8, 6]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // North Pole center dot
+        ctx.beginPath();
+        ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#475569";
+        ctx.fill();
+
+        // Minimal, unmistakable labels
+        const compact = Math.min(w, h) < 250;
+        ctx.font = `800 ${compact ? 8.5 : 10.5}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#475569";
+        ctx.fillText(compact ? "N. POLE" : "NORTH POLE", cx, cy - 6);
+        ctx.fillStyle = "#1d4ed8";
+        ctx.fillText(compact ? "EQUATOR" : "EQUATOR (0°)", cx, cy + R * 0.5 - 5);
+        ctx.fillStyle = "#475569";
+        ctx.fillText(compact ? "ICE RING (90°S)" : "OUTER ICE RING (90°S)", cx, cy - R * 1.105);
+
+        return { cx, cy, R };
+      }
+
+      function drawCleanTag(ctx, text, x, y, color, canvasW, canvasH) {
+        const compact = canvasW && canvasW < 250;
+        ctx.font = `800 ${compact ? 10 : 13}px -apple-system, BlinkMacSystemFont, sans-serif`;
+        const tw = ctx.measureText(text).width;
+        const padX = compact ? 5 : 9;
+        const h = compact ? 18 : 24;
+        const w = tw + padX * 2;
+
+        // Clamp tag inside canvas bounds so narrow 50/50 mobile views never clip labels
+        let tx = x;
+        let ty = y;
+        if (canvasW) tx = Math.max(w / 2 + 4, Math.min(canvasW - w / 2 - 4, tx));
+        if (canvasH) ty = Math.max(h / 2 + 4, Math.min(canvasH - h / 2 - 4, ty));
+
+        const rx = tx - w / 2;
+        const ry = ty - h / 2;
+
+        ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+        ctx.beginPath();
+        ctx.roundRect(rx, ry, w, h, compact ? 6 : 8);
+        ctx.fill();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = compact ? 1.5 : 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#0f172a";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, tx, ty + 0.5);
+        ctx.textBaseline = "alphabetic";
+      }
+
+      /* ======================================================================
+         TAB 1 RENDERER: DEAD-SIMPLE SHRINKING VS EXPLODING TRIANGLE
+         ====================================================================== */
+      function getTravelerLat(t, southProgress) {
+        const frac = southProgress / 90;
+        return t.startLat + (-90 - t.startLat) * frac;
+      }
+
+      function renderTab1() {
+        const gInfo = prepCanvas(canvases.globe1);
+        const fInfo = prepCanvas(canvases.flat1);
+        if (!gInfo || !fInfo) return;
+
+        // Smoothly tilt globe toward South Pole as user drives South
+        if (state.autoFollowSouth && !state.globe1.dragging) {
+          const targetLat = -34 - (state.southProgress / 90) * 54; // -34° down to -88°
+          state.globe1.lat += (targetLat - state.globe1.lat) * 0.14;
+        }
+
+        const cur = state.travelers.map((t) => ({
+          ...t,
+          lat: getTravelerLat(t, state.southProgress),
+          // Tiny south bias at 0° so spherical triangle edge stays cleanly in Southern Hemisphere
+          triLat: Math.min(-0.6, getTravelerLat(t, state.southProgress))
+        }));
+
+        // --- 1. 3D GLOBE ---
+        const { ctx: gCtx, w: gw, h: gh } = gInfo;
+        const { cx: gcx, cy: gcy, R: gR } = drawCleanGlobeBase(gCtx, gw, gh, state.globe1.lat, state.globe1.lon);
+
+        // Clip inside sphere for trails & shaded triangle
+        gCtx.save();
+        gCtx.beginPath();
+        gCtx.arc(gcx, gcy, gR, 0, Math.PI * 2);
+        gCtx.clip();
+
+        // Thick Shaded Colored Triangle connecting the 3 travelers on the Globe
+        if (state.southProgress < 89.5) {
+          const triEdges = [[0, 1], [1, 2], [2, 0]];
+          gCtx.beginPath();
+          let first = true;
+          for (const [i, j] of triEdges) {
+            const a = cur[i];
+            const b = cur[j];
+            for (let s = 0; s <= 28; s++) {
+              const pt = slerpLatLon(a.triLat, a.lon, b.triLat, b.lon, s / 28);
+              const p = projectGlobeClamped(pt.lat, pt.lon, state.globe1.lat, state.globe1.lon, gcx, gcy, gR);
+              if (first) { gCtx.moveTo(p.x, p.y); first = false; }
+              else gCtx.lineTo(p.x, p.y);
+            }
+          }
+          gCtx.closePath();
+          gCtx.fillStyle = "rgba(16, 185, 129, 0.28)";
+          gCtx.fill();
+          gCtx.strokeStyle = "#059669";
+          gCtx.lineWidth = 3.5;
+          gCtx.stroke();
+        }
+
+        // Bold meridian trails showing each person's Due South path
+        for (const t of cur) {
+          gCtx.beginPath();
+          let started = false;
+          for (let i = 0; i <= 32; i++) {
+            const lat = t.startLat + (t.lat - t.startLat) * (i / 32);
+            const p = projectGlobe(lat, t.lon, state.globe1.lat, state.globe1.lon, gcx, gcy, gR);
+            if (p.visible) {
+              if (!started) { gCtx.moveTo(p.x, p.y); started = true; }
+              else gCtx.lineTo(p.x, p.y);
+            } else {
+              started = false;
+            }
+          }
+          gCtx.strokeStyle = t.color;
+          gCtx.lineWidth = 3.5;
+          gCtx.lineCap = "round";
+          gCtx.stroke();
+        }
+        gCtx.restore();
+
+        // 3 Bold Colored Dots + Clean Name Tags on Globe
+        const gCompact = gw < 250;
+        for (const t of cur) {
+          const p = projectGlobeClamped(t.lat, t.lon, state.globe1.lat, state.globe1.lon, gcx, gcy, gR);
+          gCtx.beginPath();
+          gCtx.arc(p.x, p.y, gCompact ? 6.5 : 9, 0, Math.PI * 2);
+          gCtx.fillStyle = t.color;
+          gCtx.fill();
+          gCtx.strokeStyle = "#ffffff";
+          gCtx.lineWidth = gCompact ? 2 : 3;
+          gCtx.stroke();
+
+          if (state.southProgress < 87) {
+            drawCleanTag(gCtx, t.name, p.x, p.y - (gCompact ? 15 : 22), t.color, gw, gh);
+          }
+        }
+
+        // Converged single dot pulse at South Pole
+        if (state.southProgress >= 89) {
+          const sp = projectGlobe(-90, 0, state.globe1.lat, state.globe1.lon, gcx, gcy, gR);
+          if (sp.visible) {
+            gCtx.beginPath();
+            gCtx.arc(sp.x, sp.y, 13, 0, Math.PI * 2);
+            gCtx.fillStyle = "#059669";
+            gCtx.fill();
+            gCtx.strokeStyle = "#ffffff";
+            gCtx.lineWidth = 3.5;
+            gCtx.stroke();
+          }
+        }
+
+        // --- 2. FLAT DISK ---
+        const { ctx: fCtx, w: fw, h: fh } = fInfo;
+        const { cx: fcx, cy: fcy, R: fR } = drawCleanFlatBase(fCtx, fw, fh);
+        const flatPts = cur.map((t) => projectFlat(t.lat, t.lon, fcx, fcy, fR));
+
+        // Thick Shaded Colored Triangle exploding outward on Flat Disk
+        fCtx.beginPath();
+        fCtx.moveTo(flatPts[0].x, flatPts[0].y);
+        fCtx.lineTo(flatPts[1].x, flatPts[1].y);
+        fCtx.lineTo(flatPts[2].x, flatPts[2].y);
+        fCtx.closePath();
+        fCtx.fillStyle = "rgba(239, 68, 68, 0.22)";
+        fCtx.fill();
+        fCtx.strokeStyle = "#dc2626";
+        fCtx.lineWidth = 4;
+        fCtx.lineJoin = "round";
+        fCtx.stroke();
+
+        // Bold Bicycle-Spoke Radial Trails (Due South outward from Equator)
+        for (const t of cur) {
+          const p0 = projectFlat(t.startLat, t.lon, fcx, fcy, fR);
+          const p1 = projectFlat(t.lat, t.lon, fcx, fcy, fR);
+          fCtx.beginPath();
+          fCtx.moveTo(p0.x, p0.y);
+          fCtx.lineTo(p1.x, p1.y);
+          fCtx.strokeStyle = t.color;
+          fCtx.lineWidth = 4;
+          fCtx.lineCap = "round";
+          fCtx.stroke();
+        }
+
+        // 3 Bold Colored Dots + Clean Name Tags on Flat Disk
+        const fCompact = fw < 250;
+        cur.forEach((t, idx) => {
+          const p = flatPts[idx];
+          fCtx.beginPath();
+          fCtx.arc(p.x, p.y, fCompact ? 6.5 : 9, 0, Math.PI * 2);
+          fCtx.fillStyle = t.color;
+          fCtx.fill();
+          fCtx.strokeStyle = "#ffffff";
+          fCtx.lineWidth = fCompact ? 2 : 3;
+          fCtx.stroke();
+          drawCleanTag(fCtx, t.name, p.x, p.y - (fCompact ? 15 : 22), t.color, fw, fh);
+        });
+
+        // --- 3. UPDATE THE ONE BIG READOUT UNDER EACH MAP ---
+        const lat = state.southProgress;
+        const latLabel = lat < 0.2 ? "0° Equator" : lat >= 89.8 ? "90°S (South Pole)" : `${lat.toFixed(0)}° S`;
+        document.getElementById("latReadout").textContent = latLabel;
+
+        const gAvg = (
+          greatCircleMiles(cur[0].lat, cur[0].lon, cur[1].lat, cur[1].lon) +
+          greatCircleMiles(cur[1].lat, cur[1].lon, cur[2].lat, cur[2].lon) +
+          greatCircleMiles(cur[2].lat, cur[2].lon, cur[0].lat, cur[0].lon)
+        ) / 3;
+
+        const fAvg = (
+          flatDistanceMiles(cur[0].lat, cur[0].lon, cur[1].lat, cur[1].lon) +
+          flatDistanceMiles(cur[1].lat, cur[1].lon, cur[2].lat, cur[2].lon) +
+          flatDistanceMiles(cur[2].lat, cur[2].lon, cur[0].lat, cur[0].lon)
+        ) / 3;
+
+        const atPole = lat >= 89.5;
+        document.getElementById("globeBigDist").textContent = atPole ? "0 miles" : fmtMiles(gAvg);
+        document.getElementById("flatBigDist").textContent = fmtMiles(fAvg);
+
+        document.getElementById("globeSubNote").textContent = atPole
+          ? "All 3 met at a single dot at the South Pole!"
+          : `Compass locked 180° South • Current Latitude: ${latLabel}`;
+        document.getElementById("flatSubNote").textContent = atPole
+          ? "Stranded on opposite edges of the 60,000-mile outer ice rim!"
+          : "Moving Due South = exploding outward like bicycle spokes";
+
+        document.getElementById("globeSouthBadge").classList.toggle("visible", atPole);
+        document.getElementById("flatSouthBadge").classList.toggle("visible", atPole);
+      }
+
+      /* ======================================================================
+         TAB 2 RENDERER: THE $100 SOUTHERN FLIGHT BET (LIGHT MODE)
+         ====================================================================== */
+      function renderTab2() {
+        const gInfo = prepCanvas(canvases.globe2);
+        const fInfo = prepCanvas(canvases.flat2);
+        if (!gInfo || !fInfo) return;
+
+        const route = state.routes[state.routeIdx];
+        const routeRange = route.maxRangeMiles;
+        const elapsedHours = (state.flightProgress / 100) * state.maxSimHours;
+        const flatTotalMiles = flatDistanceMiles(route.from.lat, route.from.lon, route.to.lat, route.to.lon);
+
+        const gFrac = Math.min(1, elapsedHours / route.scheduleHours);
+        const gFlown = gFrac * route.globeMiles;
+        const gFuel = Math.max(18, Math.round(100 - (gFlown / routeRange) * 100));
+        const gLanded = gFrac >= 0.999;
+
+        const rawFlat = elapsedHours * state.planeSpeedMph;
+        const flatDry = rawFlat >= routeRange;
+        const fFlown = Math.min(rawFlat, routeRange);
+        const fFrac = Math.min(1, fFlown / flatTotalMiles);
+        const fFuel = Math.max(0, Math.round(100 - (fFlown / routeRange) * 100));
+
+        document.getElementById("flatAircraftHint").textContent =
+          `Same ${route.shortAircraft} • ${routeRange.toLocaleString("en-US")} mi Max Range`;
+
+        // Full great-circle path
+        gCtx.beginPath();
+        let started = false;
+        for (let s = 0; s <= 60; s++) {
+          const pt = slerpLatLon(route.from.lat, route.from.lon, route.to.lat, route.to.lon, s / 60);
+          const p = projectGlobe(pt.lat, pt.lon, state.globe2.lat, state.globe2.lon, gcx, gcy, gR);
+          if (p.visible) {
+            if (!started) { gCtx.moveTo(p.x, p.y); started = true; }
+            else gCtx.lineTo(p.x, p.y);
+          } else { started = false; }
+        }
+        gCtx.strokeStyle = "rgba(5, 150, 105, 0.35)";
+        gCtx.lineWidth = 3;
+        gCtx.setLineDash([7, 6]);
+        gCtx.stroke();
+        gCtx.setLineDash([]);
+
+        // Flown emerald arc
+        gCtx.beginPath();
+        started = false;
+        const steps = Math.max(2, Math.round(gFrac * 60));
+        for (let s = 0; s <= steps; s++) {
+          const pt = slerpLatLon(route.from.lat, route.from.lon, route.to.lat, route.to.lon, (s / steps) * gFrac);
+          const p = projectGlobe(pt.lat, pt.lon, state.globe2.lat, state.globe2.lon, gcx, gcy, gR);
+          if (p.visible) {
+            if (!started) { gCtx.moveTo(p.x, p.y); started = true; }
+            else gCtx.lineTo(p.x, p.y);
+          } else { started = false; }
+        }
+        gCtx.strokeStyle = "#059669";
+        gCtx.lineWidth = 4.5;
+        gCtx.stroke();
+
+        // City markers
+        const gCompact = gw < 250;
+        for (const city of [route.from, route.to]) {
+          const p = projectGlobe(city.lat, city.lon, state.globe2.lat, state.globe2.lon, gcx, gcy, gR);
+          if (p.visible) {
+            gCtx.beginPath();
+            gCtx.arc(p.x, p.y, gCompact ? 5 : 7, 0, Math.PI * 2);
+            gCtx.fillStyle = "#0284c7";
+            gCtx.fill();
+            gCtx.strokeStyle = "#ffffff";
+            gCtx.lineWidth = 2;
+            gCtx.stroke();
+            drawCleanTag(gCtx, city.code, p.x, p.y - (gCompact ? 14 : 19), "#0284c7", gw, gh);
+          }
+        }
+
+        const gPlaneLL = slerpLatLon(route.from.lat, route.from.lon, route.to.lat, route.to.lon, gFrac);
+        const gPlaneP = projectGlobe(gPlaneLL.lat, gPlaneLL.lon, state.globe2.lat, state.globe2.lon, gcx, gcy, gR);
+        if (gPlaneP.visible) {
+          gCtx.font = `${gCompact ? 20 : 28}px sans-serif`;
+          gCtx.textAlign = "center";
+          gCtx.textBaseline = "middle";
+          gCtx.fillText("✈️", gPlaneP.x, gPlaneP.y);
+          gCtx.textBaseline = "alphabetic";
+        }
+
+        // --- 2. FLAT DISK FLIGHT ---
+        const { ctx: fCtx, w: fw, h: fh } = fInfo;
+        const { cx: fcx, cy: fcy, R: fR } = drawCleanFlatBase(fCtx, fw, fh);
+
+        const pFrom = projectFlat(route.from.lat, route.from.lon, fcx, fcy, fR);
+        const pTo = projectFlat(route.to.lat, route.to.lon, fcx, fcy, fR);
+
+        // Dashed straight line
+        fCtx.beginPath();
+        fCtx.moveTo(pFrom.x, pFrom.y);
+        fCtx.lineTo(pTo.x, pTo.y);
+        fCtx.strokeStyle = "rgba(220, 38, 38, 0.4)";
+        fCtx.lineWidth = 3;
+        fCtx.setLineDash([7, 6]);
+        fCtx.stroke();
+        fCtx.setLineDash([]);
+
+        // Flown red path
+        const curX = pFrom.x + (pTo.x - pFrom.x) * fFrac;
+        const curY = pFrom.y + (pTo.y - pFrom.y) * fFrac;
+        fCtx.beginPath();
+        fCtx.moveTo(pFrom.x, pFrom.y);
+        fCtx.lineTo(curX, curY);
+        fCtx.strokeStyle = flatDry ? "#dc2626" : "#ea580c";
+        fCtx.lineWidth = 4.5;
+        fCtx.stroke();
+
+        // Flyover callout tag
+        const fCompact = fw < 250;
+        drawCleanTag(
+          fCtx,
+          fCompact ? (state.routeIdx === 0 ? "Over North America!" : "Over Asia!") : route.flatOverLabel,
+          (pFrom.x + pTo.x) / 2,
+          (pFrom.y + pTo.y) / 2 - (fCompact ? 15 : 22),
+          "#dc2626",
+          fw,
+          fh
+        );
+
+        for (const [city, p] of [[route.from, pFrom], [route.to, pTo]]) {
+          fCtx.beginPath();
+          fCtx.arc(p.x, p.y, fCompact ? 5 : 7, 0, Math.PI * 2);
+          fCtx.fillStyle = "#0284c7";
+          fCtx.fill();
+          fCtx.strokeStyle = "#ffffff";
+          fCtx.lineWidth = 2;
+          fCtx.stroke();
+          drawCleanTag(fCtx, city.code, p.x, p.y + (fCompact ? 15 : 20), "#0284c7", fw, fh);
+        }
+
+        fCtx.font = `${fCompact ? 20 : 28}px sans-serif`;
+        fCtx.textAlign = "center";
+        fCtx.textBaseline = "middle";
+        fCtx.fillText(flatDry ? "💥" : "✈️", curX, curY);
+        fCtx.textBaseline = "alphabetic";
+
+        // Update Fuel Pills & Single Big Readout Under Each Map
+        document.getElementById("flightTimeReadout").textContent = `${fmtHours(elapsedHours)} elapsed`;
+        document.getElementById("globeFuelPct").textContent = `${gFuel}%`;
+        document.getElementById("globeFuelBar").style.width = `${gFuel}%`;
+
+        document.getElementById("flatFuelPct").textContent = `${fFuel}%`;
+        const fBar = document.getElementById("flatFuelBar");
+        fBar.style.width = `${fFuel}%`;
+        fBar.style.backgroundColor = fFuel <= 15 ? "#dc2626" : "#ea580c";
+
+        document.getElementById("globeFlightBig").textContent = fmtMiles(route.globeMiles);
+        document.getElementById("globeFlightSub").textContent =
+          `Flown: ${fmtMiles(gFlown)} • ${gLanded ? `Landed on time (${route.scheduleText})!` : `Real schedule: ${route.scheduleText}`}`;
+
+        document.getElementById("flatFlightBig").textContent = fmtMiles(flatTotalMiles);
+        document.getElementById("flatFlightSub").textContent =
+          `Flown: ${fmtMiles(fFlown)} • ${flatDry ? "OUT OF FUEL HALFWAY!" : route.crashDetail}`;
+
+        const gBadge = document.getElementById("globeFlightBadge");
+        gBadge.textContent = `✅ LANDED ON TIME! (${route.scheduleText}) — Safe ${gFuel}% Fuel Reserve`;
+        gBadge.classList.toggle("visible", gLanded);
+
+        const fBadge = document.getElementById("flatFlightBadge");
+        fBadge.textContent = `🔥 OUT OF FUEL! Plane crashes ${route.crashRegion}!`;
+        fBadge.classList.toggle("visible", flatDry);
+      }
+
+      /* ======================================================================
+         3D GLOBE DRAG INTERACTION (MOUSE & TOUCH)
+         ====================================================================== */
+      function bindGlobeDrag(canvas, cam, isGlobe1) {
+        const start = (x, y) => {
+          cam.dragging = true;
+          cam.lastX = x;
+          cam.lastY = y;
+          if (isGlobe1 && state.autoFollowSouth) {
+            state.autoFollowSouth = false;
+            document.getElementById("autoFollowToggle").checked = false;
+          }
+        };
+        const move = (x, y) => {
+          if (!cam.dragging) return;
+          const dx = x - cam.lastX;
+          const dy = y - cam.lastY;
+          cam.lastX = x;
+          cam.lastY = y;
+          cam.lon -= dx * 0.42;
+          cam.lat = Math.max(-89, Math.min(89, cam.lat + dy * 0.42));
+        };
+        const end = () => { cam.dragging = false; };
+
+        canvas.addEventListener("mousedown", (e) => start(e.clientX, e.clientY));
+        window.addEventListener("mousemove", (e) => move(e.clientX, e.clientY));
+        window.addEventListener("mouseup", end);
+
+        canvas.addEventListener("touchstart", (e) => {
+          if (e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY);
+        }, { passive: true });
+        canvas.addEventListener("touchmove", (e) => {
+          if (e.touches.length === 1 && cam.dragging) {
+            e.preventDefault();
+            move(e.touches[0].clientX, e.touches[0].clientY);
+          }
+        }, { passive: false });
+        canvas.addEventListener("touchend", end);
+      }
+
+      bindGlobeDrag(canvases.globe1, state.globe1, true);
+      bindGlobeDrag(canvases.globe2, state.globe2, false);
+
+      /* ======================================================================
+         UI EVENTS: TABS, MODALS, NAMES, SLIDERS
+         ====================================================================== */
+      function setTab(num) {
+        state.activeTab = num;
+        document.getElementById("tabBtn1").classList.toggle("active", num === 1);
+        document.getElementById("tabBtn2").classList.toggle("active", num === 2);
+        document.getElementById("tabPanel1").classList.toggle("active", num === 1);
+        document.getElementById("tabPanel2").classList.toggle("active", num === 2);
+        document.getElementById("dockTab1").classList.toggle("active", num === 1);
+        document.getElementById("dockTab2").classList.toggle("active", num === 2);
+      }
+      document.getElementById("tabBtn1").addEventListener("click", () => setTab(1));
+      document.getElementById("tabBtn2").addEventListener("click", () => setTab(2));
+
+      // Edit Names Modal (hidden behind tiny gear icon)
+      const nameInputs = [
+        document.getElementById("nameInput0"),
+        document.getElementById("nameInput1"),
+        document.getElementById("nameInput2")
+      ];
+      const namesModal = document.getElementById("namesModal");
+
+      function syncNames() {
+        nameInputs.forEach((inp, i) => {
+          state.travelers[i].name = inp.value.trim() || `Traveler ${i + 1}`;
+        });
+        const lead = state.travelers[0].name;
+        document.getElementById("guessBtnLabel").textContent = `Lock ${lead}'s Guess`;
+        document.getElementById("modalQuestionText").textContent =
+          `Question for ${lead}: All 3 of you hold an old-school magnetic compass locked on Due South (180°) and drive straight without ever turning the wheel. Do you get closer together, or drift further apart?`;
+        if (state.lockedGuess) {
+          document.getElementById("lockedGuessPill").textContent = `🔒 ${lead}: ${state.lockedGuess}`;
+        }
+      }
+
+      nameInputs.forEach((inp) => inp.addEventListener("input", syncNames));
+      document.getElementById("openNamesBtn").addEventListener("click", () => namesModal.classList.add("open"));
+      document.getElementById("closeNamesModalBtn").addEventListener("click", () => namesModal.classList.remove("open"));
+      namesModal.addEventListener("click", (e) => { if (e.target === namesModal) namesModal.classList.remove("open"); });
+      document.getElementById("restoreNamesBtn").addEventListener("click", () => {
+        nameInputs[0].value = "Spencer";
+        nameInputs[1].value = "Uncle Justin";
+        nameInputs[2].value = "Josh";
+        syncNames();
+      });
+
+      // Lock Guess Modal
+      const guessModal = document.getElementById("guessModal");
+      document.getElementById("openGuessBtn").addEventListener("click", () => {
+        syncNames();
+        guessModal.classList.add("open");
+      });
+      document.getElementById("closeGuessModalBtn").addEventListener("click", () => guessModal.classList.remove("open"));
+      guessModal.addEventListener("click", (e) => { if (e.target === guessModal) guessModal.classList.remove("open"); });
+
+      function lockGuess(ans) {
+        state.lockedGuess = ans;
+        const pill = document.getElementById("lockedGuessPill");
+        pill.textContent = `🔒 ${state.travelers[0].name}: ${ans}`;
+        pill.classList.add("visible");
+        guessModal.classList.remove("open");
+      }
+      document.getElementById("chooseCloserBtn").addEventListener("click", () => lockGuess("Closer Together"));
+      document.getElementById("chooseApartBtn").addEventListener("click", () => lockGuess("Further Apart"));
+
+      // Tab 1 Sticky Slider & Play
+      const latSlider = document.getElementById("latSlider");
+      const playCompassBtn = document.getElementById("playCompassBtn");
+
+      latSlider.addEventListener("input", () => {
+        state.southProgress = parseFloat(latSlider.value);
+        state.compassPlaying = false;
+        playCompassBtn.textContent = "▶ Play";
+        playCompassBtn.classList.remove("playing");
+      });
+
+      playCompassBtn.addEventListener("click", () => {
+        if (state.southProgress >= 90) state.southProgress = 0;
+        state.compassPlaying = !state.compassPlaying;
+        playCompassBtn.textContent = state.compassPlaying ? "⏸ Pause" : "▶ Play";
+        playCompassBtn.classList.toggle("playing", state.compassPlaying);
+      });
+
+      document.getElementById("resetCompassBtn").addEventListener("click", () => {
+        state.compassPlaying = false;
+        state.southProgress = 0;
+        latSlider.value = "0";
+        state.autoFollowSouth = true;
+        document.getElementById("autoFollowToggle").checked = true;
+        state.globe1.lat = -34;
+        state.globe1.lon = 14;
+        playCompassBtn.textContent = "▶ Play";
+        playCompassBtn.classList.remove("playing");
+      });
+
+      document.getElementById("autoFollowToggle").addEventListener("change", (e) => {
+        state.autoFollowSouth = e.target.checked;
+      });
+
+      // Tab 2 Routes & Sticky Flight Controls
+      const routeBtns = [document.getElementById("routeBtn0"), document.getElementById("routeBtn1")];
+      const playFlightBtn = document.getElementById("playFlightBtn");
+      const flightSlider = document.getElementById("flightSlider");
+
+      function selectRoute(idx) {
+        state.routeIdx = idx;
+        routeBtns.forEach((b, i) => b.classList.toggle("active", i === idx));
+        state.flightPlaying = false;
+        state.flightProgress = 0;
+        flightSlider.value = "0";
+        playFlightBtn.textContent = "✈️ Fly at 550 mph";
+        playFlightBtn.classList.remove("playing");
+        const cam = state.routes[idx].defaultCam;
+        state.globe2.lat = cam.lat;
+        state.globe2.lon = cam.lon;
+      }
+
+      routeBtns[0].addEventListener("click", () => selectRoute(0));
+      routeBtns[1].addEventListener("click", () => selectRoute(1));
+
+      flightSlider.addEventListener("input", () => {
+        state.flightProgress = parseFloat(flightSlider.value);
+        state.flightPlaying = false;
+        playFlightBtn.textContent = "✈️ Fly at 550 mph";
+        playFlightBtn.classList.remove("playing");
+      });
+
+      playFlightBtn.addEventListener("click", () => {
+        if (state.flightProgress >= 100) state.flightProgress = 0;
+        state.flightPlaying = !state.flightPlaying;
+        playFlightBtn.textContent = state.flightPlaying ? "⏸ Pause" : "✈️ Fly at 550 mph";
+        playFlightBtn.classList.toggle("playing", state.flightPlaying);
+      });
+
+      document.getElementById("resetFlightBtn").addEventListener("click", () => selectRoute(state.routeIdx));
+
+      /* ======================================================================
+         ANIMATION LOOP
+         ====================================================================== */
+      let lastTime = performance.now();
+      function animate(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        if (state.activeTab === 1) {
+          if (state.compassPlaying) {
+            state.southProgress += dt * 11;
+            if (state.southProgress >= 90) {
+              state.southProgress = 90;
+              state.compassPlaying = false;
+              playCompassBtn.textContent = "▶ Replay";
+              playCompassBtn.classList.remove("playing");
+            }
+            latSlider.value = state.southProgress.toFixed(1);
+          }
+          renderTab1();
+        } else {
+          if (state.flightPlaying) {
+            state.flightProgress += dt * 10;
+            if (state.flightProgress >= 100) {
+              state.flightProgress = 100;
+              state.flightPlaying = false;
+              playFlightBtn.textContent = "✈️ Replay";
+              playFlightBtn.classList.remove("playing");
+            }
+            flightSlider.value = state.flightProgress.toFixed(1);
+          }
+          renderTab2();
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      window.onload = function () {
+        syncNames();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
