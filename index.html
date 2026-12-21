@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Family South Pole Challenge: Globe vs. Flat Disk</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%23e0f2fe' stroke='%230284c7' stroke-width='4'/%3E%3Cellipse cx='32' cy='32' rx='13' ry='29' fill='none' stroke='%230284c7' stroke-width='2.5'/%3E%3Cpath d='M5 32h54M9 19h46M9 45h46' fill='none' stroke='%230284c7' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='58' r='4.5' fill='%23059669'/%3E%3C/svg%3E" />
   <style>
     /* ==========================================================================
        CLEAN, BRIGHT, SPACIOUS LIGHT MODE DESIGN TOKENS
@@ -289,6 +290,7 @@
       height: clamp(340px, 56vh, 620px);
       background: var(--bg-surface);
       overflow: hidden;
+      margin-top: auto;
     }
 
     .canvas-stage canvas {
@@ -321,13 +323,15 @@
       text-align: center;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.22s ease, transform 0.22s ease;
+      visibility: hidden;
+      transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
       z-index: 5;
       box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
     }
 
     .map-badge.visible {
       opacity: 1;
+      visibility: visible;
       transform: translateX(-50%) translateY(0);
     }
 
@@ -484,6 +488,29 @@
       font-weight: 750;
       color: #451a03;
       line-height: 1.5;
+    }
+
+    .punchline-links {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(180, 83, 9, 0.18);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #92400e;
+    }
+
+    .punchline-links a {
+      color: #78350f;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .punchline-links a:hover {
+      color: #451a03;
     }
 
     /* ==========================================================================
@@ -712,6 +739,52 @@
     .choice-btn.closer { background: var(--emerald); }
     .choice-btn.apart { background: var(--crimson); }
 
+    .guess-target-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .guess-target-btn {
+      appearance: none;
+      border: 1.5px solid var(--border-med);
+      background: var(--bg-subtle);
+      color: var(--text-body);
+      border-radius: var(--radius-pill);
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      transition: all 0.14s ease;
+    }
+
+    .guess-target-btn.active {
+      background: var(--amber-bg);
+      border-color: #f59e0b;
+      color: #92400e;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.18);
+    }
+
+    .guess-summary-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .guess-summary-chip {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      color: var(--text-body);
+    }
+
     .name-edit-list {
       display: flex;
       flex-direction: column;
@@ -789,7 +862,7 @@
 
     @media (max-width: 680px) {
       .app-shell {
-        padding: 8px 8px 118px;
+        padding: 8px 8px 126px;
         gap: 8px;
       }
       .top-bar {
@@ -804,13 +877,13 @@
         gap: 6px;
       }
       .pill-btn {
-        font-size: 0.76rem;
-        padding: 6px 10px;
-        min-height: 32px;
+        font-size: 0.78rem;
+        padding: 8px 11px;
+        min-height: 44px;
       }
       .locked-pill {
         font-size: 0.74rem;
-        padding: 5px 9px;
+        padding: 6px 10px;
       }
       .tab-segmented {
         width: 100%;
@@ -818,8 +891,12 @@
       }
       .tab-btn {
         flex: 1;
-        padding: 7px 6px;
+        padding: 8px 6px;
         font-size: 0.8rem;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
       }
       .tab-panel {
         gap: 8px;
@@ -841,11 +918,18 @@
         gap: 4px;
         line-height: 1.2;
       }
-      .map-hint {
+      .map-hint.static-only,
+      .map-hint .hint-text {
         display: none;
+      }
+      .auto-toggle {
+        font-size: 0.7rem;
+        padding: 3px 7px;
+        gap: 4px;
       }
       .canvas-stage {
         height: clamp(185px, 34vh, 290px);
+        margin-top: auto;
       }
       .map-badge {
         bottom: 6px;
@@ -903,6 +987,10 @@
       .punchline-text {
         font-size: 0.88rem;
       }
+      .punchline-links {
+        font-size: 0.76rem;
+        gap: 8px;
+      }
       .sticky-dock {
         padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
       }
@@ -924,13 +1012,14 @@
       }
       .btn-primary {
         flex: 1;
-        min-height: 40px;
+        min-height: 44px;
         padding: 8px 14px;
         font-size: 0.9rem;
       }
       .btn-icon-reset {
-        width: 40px;
-        height: 40px;
+        width: 44px;
+        height: 44px;
+        min-height: 44px;
       }
     }
   </style>
@@ -946,8 +1035,8 @@
       </div>
 
       <nav class="tab-segmented" role="tablist">
-        <button id="tabBtn1" class="tab-btn active" role="tab" aria-selected="true">🧭 3-Cousin Compass</button>
-        <button id="tabBtn2" class="tab-btn" role="tab" aria-selected="false">✈️ $100 Flight Bet</button>
+        <button id="tabBtn1" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tabPanel1">🧭 3-Cousin Compass</button>
+        <button id="tabBtn2" class="tab-btn" role="tab" aria-selected="false" aria-controls="tabPanel2">✈️ $100 Flight Bet</button>
       </nav>
 
       <div class="top-utilities">
@@ -960,14 +1049,14 @@
     <!-- ======================================================================
          TAB 1: THE 3-COUSIN COMPASS CHALLENGE (MAPS TAKE ~80% OF SCREEN)
          ====================================================================== -->
-    <section id="tabPanel1" class="tab-panel active">
+    <section id="tabPanel1" class="tab-panel active" role="tabpanel" aria-labelledby="tabBtn1">
       <div class="split-maps">
         <!-- LEFT: 3D GLOBE -->
         <article class="map-card">
           <div class="map-card-head">
             <h2 class="map-title emerald">🌐 Reality: 3D Spherical Earth</h2>
             <div class="map-hint">
-              <span>Drag to spin</span>
+              <span class="hint-text">Drag to spin</span>
               <label class="auto-toggle">
                 <input id="autoFollowToggle" type="checkbox" checked />
                 <span>Follow South</span>
@@ -975,14 +1064,14 @@
             </div>
           </div>
           <div class="canvas-stage globe-stage">
-            <canvas id="globeCanvas1"></canvas>
-            <div id="globeSouthBadge" class="map-badge celebrate">
+            <canvas id="globeCanvas1" role="img" aria-label="Interactive 3D spherical Earth showing three travelers moving due south from Quito, Nairobi, and Singapore and converging at the South Pole."></canvas>
+            <div id="globeSouthBadge" class="map-badge celebrate" aria-hidden="true">
               🎉 0 Miles Apart! Clell is waiting at the South Pole with cold drinks! 🧊🥤
             </div>
           </div>
           <div class="big-readout emerald">
             <div class="readout-line tabular">
-              Distance Between Us: <span id="globeBigDist" class="readout-num">8,285 miles</span>
+              Distance Between Us: <span id="globeBigDist" class="readout-num">8,287 miles</span>
             </div>
             <div id="globeSubNote" class="readout-sub">Heading locked 180° Due South • Triangle shrinks to a single dot</div>
           </div>
@@ -992,17 +1081,17 @@
         <article class="map-card">
           <div class="map-card-head">
             <h2 class="map-title crimson">💿 Flat Disk Map (Gleason)</h2>
-            <div class="map-hint"><span>North Pole Center • Outer Ice Ring</span></div>
+            <div class="map-hint static-only"><span>North Pole Center • Outer Ice Ring</span></div>
           </div>
           <div class="canvas-stage">
-            <canvas id="flatCanvas1"></canvas>
-            <div id="flatSouthBadge" class="map-badge alert">
+            <canvas id="flatCanvas1" role="img" aria-label="Azimuthal equidistant flat disk map showing due-south paths from Quito, Nairobi, and Singapore diverging radially outward toward the outer ice ring."></canvas>
+            <div id="flatSouthBadge" class="map-badge alert" aria-hidden="true">
               🚨 ~20,000 Miles Apart! Stranded across opposite sides of the outer ice wall!
             </div>
           </div>
           <div class="big-readout crimson">
             <div class="readout-line tabular">
-              Distance Between Us: <span id="flatBigDist" class="readout-num">9,931 miles</span>
+              Distance Between Us: <span id="flatBigDist" class="readout-num">9,937 miles</span>
             </div>
             <div id="flatSubNote" class="readout-sub">Moving Due South = outward like bicycle spokes</div>
           </div>
@@ -1013,7 +1102,7 @@
     <!-- ======================================================================
          TAB 2: THE $100 SOUTHERN FLIGHT BET
          ====================================================================== -->
-    <section id="tabPanel2" class="tab-panel">
+    <section id="tabPanel2" class="tab-panel" role="tabpanel" aria-labelledby="tabBtn2">
       <div class="route-bar">
         <button id="routeBtn0" class="route-pill active">
           <span class="route-pill-title">✈️ Santiago (SCL) → Sydney (SYD) • Qantas QF28</span>
@@ -1030,7 +1119,7 @@
         <article class="map-card">
           <div class="map-card-head">
             <h2 class="map-title emerald">🌐 Reality: 3D Globe Flight</h2>
-            <div class="map-hint"><span>Drag to spin • 550 mph Cruise</span></div>
+            <div class="map-hint static-only"><span>Drag to spin • 550 mph Cruise</span></div>
           </div>
           <div class="canvas-stage globe-stage">
             <div class="flight-fuel-pill tabular">
@@ -1038,8 +1127,8 @@
               <div class="fuel-track"><div id="globeFuelBar" class="fuel-fill" style="background:#10b981;"></div></div>
               <span id="globeFuelPct">100%</span>
             </div>
-            <canvas id="globeCanvas2"></canvas>
-            <div id="globeFlightBadge" class="map-badge celebrate">
+            <canvas id="globeCanvas2" role="img" aria-label="Interactive 3D spherical Earth showing a nonstop Southern Hemisphere airline flight following a great-circle route over open ocean."></canvas>
+            <div id="globeFlightBadge" class="map-badge celebrate" aria-hidden="true">
               ✅ LANDED ON TIME! (14h 10m) — Safe Fuel Reserve
             </div>
           </div>
@@ -1055,7 +1144,7 @@
         <article class="map-card">
           <div class="map-card-head">
             <h2 class="map-title crimson">💿 Flat Disk Straight-Line Flight</h2>
-            <div class="map-hint"><span id="flatAircraftHint">Same 787-9 • 8,800 mi Max Range</span></div>
+            <div class="map-hint static-only"><span id="flatAircraftHint">Same 787-9 • 8,800 mi Max Range</span></div>
           </div>
           <div class="canvas-stage">
             <div class="flight-fuel-pill tabular">
@@ -1063,16 +1152,16 @@
               <div class="fuel-track"><div id="flatFuelBar" class="fuel-fill" style="background:#ea580c;"></div></div>
               <span id="flatFuelPct">100%</span>
             </div>
-            <canvas id="flatCanvas2"></canvas>
-            <div id="flatFlightBadge" class="map-badge alert">
+            <canvas id="flatCanvas2" role="img" aria-label="Azimuthal equidistant flat disk map showing a straight-line Southern Hemisphere flight stretching across Northern continents and running out of fuel halfway."></canvas>
+            <div id="flatFlightBadge" class="map-badge alert" aria-hidden="true">
               🔥 OUT OF FUEL HALFWAY! Plane crashes over North America!
             </div>
           </div>
           <div class="big-readout crimson">
             <div class="readout-line tabular">
-              Flat Disk Flight: <span id="flatFlightBig" class="readout-num">15,948 miles</span>
+              Flat Disk Flight: <span id="flatFlightBig" class="readout-num">15,947 miles</span>
             </div>
-            <div id="flatFlightSub" class="readout-sub tabular">Flown: 0 mi • Exceeds 787-9 max fuel range (30+ hrs needed!)</div>
+            <div id="flatFlightSub" class="readout-sub tabular">Flown: 0 mi • Exceeds 787-9 max fuel range (~29 hrs needed!)</div>
           </div>
         </article>
       </div>
@@ -1083,9 +1172,14 @@
          ====================================================================== -->
     <footer class="punchline-card">
       <span class="punchline-label">💡 The Bottom Line</span>
-      <p class="punchline-text">
-        "For the flat map to be true, a compass pointing 'South' isn't pointing to a pole at all—it means Spencer, Justin, and Josh walking straight south end up further apart than any two cities on Earth. Yet anyone can book flights from Santiago to Sydney and watch the flight times match the shrinking bottom of a globe, not a giant 60,000-mile outer rim."
+      <p id="punchlineText" class="punchline-text">
+        "For the flat map to be true, a compass pointing 'South' isn't pointing to a pole at all—it means Spencer, Uncle Justin, and Josh walking straight south end up further apart than any two cities on Earth. Yet anyone can book flights from Santiago to Sydney and watch the flight times match the shrinking bottom of a globe, not a giant ~78,000-mile outer rim."
       </p>
+      <div class="punchline-links">
+        <span>The Family South Pole Challenge</span>
+        <a href="https://github.com/vonDubenshire/pancake-planet-problem" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        <a href="https://github.com/vonDubenshire/pancake-planet-problem/blob/main/docs/ai-mode-chat-export.md" target="_blank" rel="noopener noreferrer">Design Notes &amp; Chat Export</a>
+      </div>
     </footer>
   </div>
 
@@ -1125,11 +1219,12 @@
   </div>
 
   <!-- ========================================================================
-       MODAL 1: LOCK SPENCER'S GUESS FIRST
+       MODAL 1: LOCK PREDICTIONS FIRST
        ======================================================================== -->
-  <div id="guessModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div id="guessModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="modal-card">
       <span class="modal-kicker">🧭 Lock Prediction First</span>
+      <div id="guessTargetRow" class="guess-target-row" role="group" aria-label="Choose traveler"></div>
       <p id="modalQuestionText" class="modal-heading">
         Question for Spencer: All 3 of you hold an old-school magnetic compass locked on Due South (180°) and drive straight without ever turning the wheel. Do you get closer together, or drift further apart?
       </p>
@@ -1137,8 +1232,9 @@
         <button id="chooseCloserBtn" class="choice-btn closer">🤝 Get Closer Together</button>
         <button id="chooseApartBtn" class="choice-btn apart">↔️ Drift Further Apart</button>
       </div>
+      <div id="guessSummaryList" class="guess-summary-list"></div>
       <div class="modal-foot">
-        <span></span>
+        <button id="clearGuessesBtn" class="text-link-btn" style="display:none;">↺ Clear Locked Guesses</button>
         <button id="closeGuessModalBtn" class="pill-btn">Cancel</button>
       </div>
     </div>
@@ -1147,7 +1243,7 @@
   <!-- ========================================================================
        MODAL 2: EDIT TRAVELER NAMES (HIDDEN BEHIND TINY GEAR ICON)
        ======================================================================== -->
-  <div id="namesModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div id="namesModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="modal-card">
       <span class="modal-kicker">⚙️ Edit Family Names</span>
       <h3 class="modal-heading">Swap in anyone in the room (e.g., Andy Kerley, Aunt Teresa, Jill):</h3>
@@ -1270,8 +1366,38 @@
       ];
 
       /* ======================================================================
-         APPLICATION STATE
+         APPLICATION STATE & GUESS PERSISTENCE
          ====================================================================== */
+      const STORAGE_KEY_GUESSES = "fspc_locked_guesses_v1";
+
+      function loadLockedGuesses() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_GUESSES);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object") return {};
+          const clean = {};
+          for (const key of ["0", "1", "2"]) {
+            if (parsed[key] === "Closer Together" || parsed[key] === "Further Apart") {
+              clean[key] = parsed[key];
+            }
+          }
+          return clean;
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function saveLockedGuesses() {
+        try {
+          if (Object.keys(state.lockedGuesses).length === 0) {
+            localStorage.removeItem(STORAGE_KEY_GUESSES);
+          } else {
+            localStorage.setItem(STORAGE_KEY_GUESSES, JSON.stringify(state.lockedGuesses));
+          }
+        } catch (_) {}
+      }
+
       const state = {
         activeTab: 1,
         travelers: [
@@ -1279,7 +1405,8 @@
           { name: "Uncle Justin", city: "Nairobi", startLat: -1.29, lon: 36.82, color: "#d97706" },
           { name: "Josh", city: "Singapore", startLat: 1.28, lon: 103.85, color: "#db2777" }
         ],
-        lockedGuess: null,
+        guessTargetIdx: 0,
+        lockedGuesses: loadLockedGuesses(),
         southProgress: 0, // 0 to 90 degrees south
         compassPlaying: false,
         autoFollowSouth: true,
@@ -1302,7 +1429,7 @@
             globeMiles: 7046,
             flatOverLabel: "Cuts over USA / North America!",
             crashRegion: "halfway over North America",
-            crashDetail: "30+ hrs needed — exceeds 787-9 fuel range!",
+            crashDetail: "~29 hrs needed — exceeds 787-9 fuel range!",
             defaultCam: { lat: -48, lon: -140 }
           },
           {
@@ -1458,6 +1585,51 @@
       /* ======================================================================
          DEAD-SIMPLE LIGHT MODE MAP RENDERERS (LIGHT-GRAY CONTINENTS + DASHED EQUATOR)
          ====================================================================== */
+      function boxesOverlap(a, b) {
+        return !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
+      }
+
+      function overlapsAny(box, occupied) {
+        return occupied && occupied.some((b) => boxesOverlap(box, b));
+      }
+
+      function pointInCircle(x, y, cx, cy, r) {
+        return Math.hypot(x - cx, y - cy) <= r;
+      }
+
+      function boxInCircle(box, cx, cy, r) {
+        return (
+          pointInCircle(box.x1, box.y1, cx, cy, r) &&
+          pointInCircle(box.x2, box.y1, cx, cy, r) &&
+          pointInCircle(box.x1, box.y2, cx, cy, r) &&
+          pointInCircle(box.x2, box.y2, cx, cy, r)
+        );
+      }
+
+      function drawHaloText(ctx, text, x, y, fillStyle, haloColor, lineWidth) {
+        ctx.save();
+        ctx.lineJoin = "round";
+        ctx.miterLimit = 2;
+        ctx.strokeStyle = haloColor || "rgba(255, 255, 255, 0.92)";
+        ctx.lineWidth = lineWidth || 3.5;
+        ctx.strokeText(text, x, y);
+        ctx.fillStyle = fillStyle;
+        ctx.fillText(text, x, y);
+        ctx.restore();
+      }
+
+      function makeTextBox(x, y, tw, th, align, baseline) {
+        let x1 = x - tw / 2;
+        if (align === "left") x1 = x;
+        else if (align === "right") x1 = x - tw;
+
+        let y1 = y - th;
+        if (baseline === "top") y1 = y;
+        else if (baseline === "middle") y1 = y - th / 2;
+
+        return { x1: x1 - 2, y1: y1 - 1, x2: x1 + tw + 2, y2: y1 + th + 1 };
+      }
+
       function drawCleanGlobeBase(ctx, w, h, camLat, camLon) {
         ctx.clearRect(0, 0, w, h);
         const cx = w / 2;
@@ -1507,7 +1679,7 @@
           if (anyVisible) {
             ctx.fillStyle = cont.isAntarctica ? "#e2e8f0" : "#cbd5e1";
             ctx.fill();
-            ctx.strokeStyle = cont.isAntarctica ? "#94a3b8" : "#94a3b8";
+            ctx.strokeStyle = "#94a3b8";
             ctx.lineWidth = 1.1;
             ctx.stroke();
           }
@@ -1531,27 +1703,14 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // Equator label near front meridian
+        // South Pole pinpoint dot
         const compact = Math.min(w, h) < 250;
-        const eqLabelP = projectGlobe(0, camLon, camLat, camLon, cx, cy, R);
-        if (eqLabelP.visible && eqLabelP.z > 0.25) {
-          ctx.font = `800 ${compact ? 9 : 11}px sans-serif`;
-          ctx.fillStyle = "#1d4ed8";
-          ctx.textAlign = "center";
-          ctx.fillText(compact ? "EQUATOR" : "EQUATOR (0°)", eqLabelP.x, eqLabelP.y - 6);
-        }
-
-        // South Pole pinpoint
         const sp = projectGlobe(-90, 0, camLat, camLon, cx, cy, R);
         if (sp.visible) {
           ctx.beginPath();
           ctx.arc(sp.x, sp.y, compact ? 3.5 : 4.5, 0, Math.PI * 2);
           ctx.fillStyle = "#059669";
           ctx.fill();
-          ctx.font = `800 ${compact ? 9 : 11}px sans-serif`;
-          ctx.fillStyle = "#047857";
-          ctx.textAlign = "center";
-          ctx.fillText("SOUTH POLE", sp.x, sp.y + (compact ? 13 : 16));
         }
 
         ctx.restore();
@@ -1564,6 +1723,86 @@
         ctx.stroke();
 
         return { cx, cy, R };
+      }
+
+      function drawGlobeLabels(ctx, w, h, camLat, camLon, cx, cy, R, occupiedBoxes, options) {
+        const compact = Math.min(w, h) < 250;
+        const fontSize = compact ? 9 : 11;
+        const converged = Boolean(options && options.convergedPole);
+        const occupied = occupiedBoxes ? occupiedBoxes.slice() : [];
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, R - 1, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.font = `800 ${fontSize}px sans-serif`;
+
+        // 1. South Pole label (stays inside clip bounds at 0° and cleanly below converged dot at 90°S)
+        const sp = projectGlobe(-90, 0, camLat, camLon, cx, cy, R);
+        if (sp.visible) {
+          const spText = "SOUTH POLE";
+          const spW = ctx.measureText(spText).width;
+          const spH = fontSize + 1;
+          const dotR = converged ? (compact ? 11.5 : 14.5) : (compact ? 4 : 5);
+          occupied.push({ x1: sp.x - dotR, y1: sp.y - dotR, x2: sp.x + dotR, y2: sp.y + dotR });
+
+          const offset = converged ? (compact ? 15 : 19) : (compact ? 7 : 9);
+          const belowBox = makeTextBox(sp.x, sp.y + offset, spW, spH, "center", "top");
+          const aboveBox = makeTextBox(sp.x, sp.y - offset, spW, spH, "center", "bottom");
+
+          let chosen = null;
+          if (converged) {
+            if (boxInCircle(belowBox, cx, cy, R - 3)) {
+              chosen = { y: sp.y + offset, base: "top", box: belowBox };
+            } else if (boxInCircle(aboveBox, cx, cy, R - 3)) {
+              chosen = { y: sp.y - offset, base: "bottom", box: aboveBox };
+            }
+          } else if (sp.y <= cy + R * 0.55 && boxInCircle(belowBox, cx, cy, R - 4) && !overlapsAny(belowBox, occupied)) {
+            chosen = { y: sp.y + offset, base: "top", box: belowBox };
+          } else if (boxInCircle(aboveBox, cx, cy, R - 4) && !overlapsAny(aboveBox, occupied)) {
+            chosen = { y: sp.y - offset, base: "bottom", box: aboveBox };
+          } else if (boxInCircle(belowBox, cx, cy, R - 4)) {
+            chosen = { y: sp.y + offset, base: "top", box: belowBox };
+          } else if (boxInCircle(aboveBox, cx, cy, R - 4)) {
+            chosen = { y: sp.y - offset, base: "bottom", box: aboveBox };
+          }
+
+          if (chosen) {
+            ctx.textAlign = "center";
+            ctx.textBaseline = chosen.base;
+            drawHaloText(ctx, spText, sp.x, chosen.y, "#047857");
+            occupied.push(chosen.box);
+          }
+        }
+
+        // 2. Equator label (offsets along Equator or hides if overlapping pills)
+        const eqText = compact ? "EQUATOR" : "EQUATOR (0°)";
+        const eqW = ctx.measureText(eqText).width;
+        const eqH = fontSize + 1;
+        const lonOffsets = [0, -28, 28, -50, 50, -70, 70];
+        let eqDrawn = false;
+        for (const dLon of lonOffsets) {
+          if (eqDrawn) break;
+          const p = projectGlobe(0, camLon + dLon, camLat, camLon, cx, cy, R);
+          if (!p.visible || p.z <= 0.3) continue;
+          const candidates = [
+            { y: p.y - 6, base: "bottom" },
+            { y: p.y + 6, base: "top" }
+          ];
+          for (const c of candidates) {
+            const box = makeTextBox(p.x, c.y, eqW, eqH, "center", c.base);
+            if (boxInCircle(box, cx, cy, R - 4) && !overlapsAny(box, occupied)) {
+              ctx.textAlign = "center";
+              ctx.textBaseline = c.base;
+              drawHaloText(ctx, eqText, p.x, c.y, "#1d4ed8");
+              occupied.push(box);
+              eqDrawn = true;
+              break;
+            }
+          }
+        }
+
+        ctx.restore();
       }
 
       function drawCleanFlatBase(ctx, w, h) {
@@ -1629,18 +1868,71 @@
         ctx.fillStyle = "#475569";
         ctx.fill();
 
-        // Minimal, unmistakable labels
-        const compact = Math.min(w, h) < 250;
-        ctx.font = `800 ${compact ? 8.5 : 10.5}px sans-serif`;
-        ctx.textAlign = "center";
-        ctx.fillStyle = "#475569";
-        ctx.fillText(compact ? "N. POLE" : "NORTH POLE", cx, cy - 6);
-        ctx.fillStyle = "#1d4ed8";
-        ctx.fillText(compact ? "EQUATOR" : "EQUATOR (0°)", cx, cy + R * 0.5 - 5);
-        ctx.fillStyle = "#475569";
-        ctx.fillText(compact ? "ICE RING (90°S)" : "OUTER ICE RING (90°S)", cx, cy - R * 1.105);
-
         return { cx, cy, R };
+      }
+
+      function drawFlatLabels(ctx, w, h, cx, cy, R, occupiedBoxes) {
+        const compact = Math.min(w, h) < 250;
+        const fontSize = compact ? 8.5 : 10.5;
+        const th = fontSize + 1;
+        const occupied = occupiedBoxes ? occupiedBoxes.slice() : [];
+        occupied.push({ x1: cx - 5, y1: cy - 5, x2: cx + 5, y2: cy + 5 });
+
+        ctx.save();
+        ctx.font = `800 ${fontSize}px sans-serif`;
+
+        // 1. North Pole label (offsets around center or hides if overlapping pills/tags)
+        const npText = compact ? "N. POLE" : "NORTH POLE";
+        const npW = ctx.measureText(npText).width;
+        const npCandidates = [
+          { x: cx, y: cy - 7, align: "center", base: "bottom" },
+          { x: cx, y: cy + 8, align: "center", base: "top" },
+          { x: cx + 8, y: cy, align: "left", base: "middle" },
+          { x: cx - 8, y: cy, align: "right", base: "middle" }
+        ];
+        for (const c of npCandidates) {
+          const box = makeTextBox(c.x, c.y, npW, th, c.align, c.base);
+          if (!overlapsAny(box, occupied)) {
+            ctx.textAlign = c.align;
+            ctx.textBaseline = c.base;
+            drawHaloText(ctx, npText, c.x, c.y, "#475569");
+            occupied.push(box);
+            break;
+          }
+        }
+
+        // 2. Equator label (offsets along Equator circle or hides if overlapping pills)
+        const eqText = compact ? "EQUATOR" : "EQUATOR (0°)";
+        const eqW = ctx.measureText(eqText).width;
+        const eqLons = [0, 180, -35, 145, -145, 55];
+        for (const lon of eqLons) {
+          const p = projectFlat(0, lon, cx, cy, R);
+          const box = makeTextBox(p.x, p.y - 6, eqW, th, "center", "bottom");
+          if (box.x1 >= 4 && box.x2 <= w - 4 && !overlapsAny(box, occupied)) {
+            ctx.textAlign = "center";
+            ctx.textBaseline = "bottom";
+            drawHaloText(ctx, eqText, p.x, p.y - 6, "#1d4ed8");
+            occupied.push(box);
+            break;
+          }
+        }
+
+        // 3. Outer Ice Ring label
+        const iceText = compact ? "ICE RING (90°S)" : "OUTER ICE RING (90°S)";
+        const iceW = ctx.measureText(iceText).width;
+        const topY = Math.max(th + 2, cy - R * 1.095);
+        const topBox = makeTextBox(cx, topY, iceW, th, "center", "bottom");
+        const botY = Math.min(h - 3, cy + R * 1.13);
+        const botBox = makeTextBox(cx, botY, iceW, th, "center", "bottom");
+        ctx.textAlign = "center";
+        ctx.textBaseline = "bottom";
+        if (!overlapsAny(topBox, occupied)) {
+          drawHaloText(ctx, iceText, cx, topY, "#475569");
+        } else if (!overlapsAny(botBox, occupied)) {
+          drawHaloText(ctx, iceText, cx, botY, "#475569");
+        }
+
+        ctx.restore();
       }
 
       function drawCleanTag(ctx, text, x, y, color, canvasW, canvasH) {
@@ -1673,6 +1965,13 @@
         ctx.textBaseline = "middle";
         ctx.fillText(text, tx, ty + 0.5);
         ctx.textBaseline = "alphabetic";
+
+        return { x1: rx - 2, y1: ry - 2, x2: rx + w + 2, y2: ry + h + 2 };
+      }
+
+      function setBadgeVisible(el, visible) {
+        el.classList.toggle("visible", visible);
+        el.setAttribute("aria-hidden", String(!visible));
       }
 
       /* ======================================================================
@@ -1704,6 +2003,7 @@
         // --- 1. 3D GLOBE ---
         const { ctx: gCtx, w: gw, h: gh } = gInfo;
         const { cx: gcx, cy: gcy, R: gR } = drawCleanGlobeBase(gCtx, gw, gh, state.globe1.lat, state.globe1.lon);
+        const gOccupied = [];
 
         // Clip inside sphere for trails & shaded triangle
         gCtx.save();
@@ -1757,39 +2057,48 @@
 
         // 3 Bold Colored Dots + Clean Name Tags on Globe
         const gCompact = gw < 250;
+        const gDotR = gCompact ? 6.5 : 9;
         for (const t of cur) {
           const p = projectGlobeClamped(t.lat, t.lon, state.globe1.lat, state.globe1.lon, gcx, gcy, gR);
           gCtx.beginPath();
-          gCtx.arc(p.x, p.y, gCompact ? 6.5 : 9, 0, Math.PI * 2);
+          gCtx.arc(p.x, p.y, gDotR, 0, Math.PI * 2);
           gCtx.fillStyle = t.color;
           gCtx.fill();
           gCtx.strokeStyle = "#ffffff";
           gCtx.lineWidth = gCompact ? 2 : 3;
           gCtx.stroke();
+          gOccupied.push({ x1: p.x - gDotR - 2, y1: p.y - gDotR - 2, x2: p.x + gDotR + 2, y2: p.y + gDotR + 2 });
 
           if (state.southProgress < 87) {
-            drawCleanTag(gCtx, t.name, p.x, p.y - (gCompact ? 15 : 22), t.color, gw, gh);
+            const tagBox = drawCleanTag(gCtx, t.name, p.x, p.y - (gCompact ? 15 : 22), t.color, gw, gh);
+            gOccupied.push(tagBox);
           }
         }
 
         // Converged single dot pulse at South Pole
-        if (state.southProgress >= 89) {
+        const convergedPole = state.southProgress >= 89;
+        if (convergedPole) {
           const sp = projectGlobe(-90, 0, state.globe1.lat, state.globe1.lon, gcx, gcy, gR);
           if (sp.visible) {
+            const convR = gCompact ? 10 : 13;
             gCtx.beginPath();
-            gCtx.arc(sp.x, sp.y, 13, 0, Math.PI * 2);
+            gCtx.arc(sp.x, sp.y, convR, 0, Math.PI * 2);
             gCtx.fillStyle = "#059669";
             gCtx.fill();
             gCtx.strokeStyle = "#ffffff";
-            gCtx.lineWidth = 3.5;
+            gCtx.lineWidth = gCompact ? 2.5 : 3.5;
             gCtx.stroke();
+            gOccupied.push({ x1: sp.x - convR - 2, y1: sp.y - convR - 2, x2: sp.x + convR + 2, y2: sp.y + convR + 2 });
           }
         }
+
+        drawGlobeLabels(gCtx, gw, gh, state.globe1.lat, state.globe1.lon, gcx, gcy, gR, gOccupied, { convergedPole });
 
         // --- 2. FLAT DISK ---
         const { ctx: fCtx, w: fw, h: fh } = fInfo;
         const { cx: fcx, cy: fcy, R: fR } = drawCleanFlatBase(fCtx, fw, fh);
         const flatPts = cur.map((t) => projectFlat(t.lat, t.lon, fcx, fcy, fR));
+        const fOccupied = [];
 
         // Thick Shaded Colored Triangle exploding outward on Flat Disk
         fCtx.beginPath();
@@ -1819,17 +2128,22 @@
 
         // 3 Bold Colored Dots + Clean Name Tags on Flat Disk
         const fCompact = fw < 250;
+        const fDotR = fCompact ? 6.5 : 9;
         cur.forEach((t, idx) => {
           const p = flatPts[idx];
           fCtx.beginPath();
-          fCtx.arc(p.x, p.y, fCompact ? 6.5 : 9, 0, Math.PI * 2);
+          fCtx.arc(p.x, p.y, fDotR, 0, Math.PI * 2);
           fCtx.fillStyle = t.color;
           fCtx.fill();
           fCtx.strokeStyle = "#ffffff";
           fCtx.lineWidth = fCompact ? 2 : 3;
           fCtx.stroke();
-          drawCleanTag(fCtx, t.name, p.x, p.y - (fCompact ? 15 : 22), t.color, fw, fh);
+          fOccupied.push({ x1: p.x - fDotR - 2, y1: p.y - fDotR - 2, x2: p.x + fDotR + 2, y2: p.y + fDotR + 2 });
+          const tagBox = drawCleanTag(fCtx, t.name, p.x, p.y - (fCompact ? 15 : 22), t.color, fw, fh);
+          fOccupied.push(tagBox);
         });
+
+        drawFlatLabels(fCtx, fw, fh, fcx, fcy, fR, fOccupied);
 
         // --- 3. UPDATE THE ONE BIG READOUT UNDER EACH MAP ---
         const lat = state.southProgress;
@@ -1856,11 +2170,11 @@
           ? "All 3 met at a single dot at the South Pole!"
           : `Compass locked 180° South • Current Latitude: ${latLabel}`;
         document.getElementById("flatSubNote").textContent = atPole
-          ? "Stranded on opposite edges of the 60,000-mile outer ice rim!"
+          ? "Stranded on opposite edges of the ~78,000-mile outer ice rim!"
           : "Moving Due South = exploding outward like bicycle spokes";
 
-        document.getElementById("globeSouthBadge").classList.toggle("visible", atPole);
-        document.getElementById("flatSouthBadge").classList.toggle("visible", atPole);
+        setBadgeVisible(document.getElementById("globeSouthBadge"), atPole);
+        setBadgeVisible(document.getElementById("flatSouthBadge"), atPole);
       }
 
       /* ======================================================================
@@ -1889,6 +2203,11 @@
 
         document.getElementById("flatAircraftHint").textContent =
           `Same ${route.shortAircraft} • ${routeRange.toLocaleString("en-US")} mi Max Range`;
+
+        // --- 1. 3D GLOBE FLIGHT ---
+        const { ctx: gCtx, w: gw, h: gh } = gInfo;
+        const { cx: gcx, cy: gcy, R: gR } = drawCleanGlobeBase(gCtx, gw, gh, state.globe2.lat, state.globe2.lon);
+        const gOccupied = [];
 
         // Full great-circle path
         gCtx.beginPath();
@@ -1925,33 +2244,40 @@
 
         // City markers
         const gCompact = gw < 250;
+        const gCityR = gCompact ? 5 : 7;
         for (const city of [route.from, route.to]) {
           const p = projectGlobe(city.lat, city.lon, state.globe2.lat, state.globe2.lon, gcx, gcy, gR);
           if (p.visible) {
             gCtx.beginPath();
-            gCtx.arc(p.x, p.y, gCompact ? 5 : 7, 0, Math.PI * 2);
+            gCtx.arc(p.x, p.y, gCityR, 0, Math.PI * 2);
             gCtx.fillStyle = "#0284c7";
             gCtx.fill();
             gCtx.strokeStyle = "#ffffff";
             gCtx.lineWidth = 2;
             gCtx.stroke();
-            drawCleanTag(gCtx, city.code, p.x, p.y - (gCompact ? 14 : 19), "#0284c7", gw, gh);
+            gOccupied.push({ x1: p.x - gCityR - 2, y1: p.y - gCityR - 2, x2: p.x + gCityR + 2, y2: p.y + gCityR + 2 });
+            gOccupied.push(drawCleanTag(gCtx, city.code, p.x, p.y - (gCompact ? 14 : 19), "#0284c7", gw, gh));
           }
         }
 
         const gPlaneLL = slerpLatLon(route.from.lat, route.from.lon, route.to.lat, route.to.lon, gFrac);
         const gPlaneP = projectGlobe(gPlaneLL.lat, gPlaneLL.lon, state.globe2.lat, state.globe2.lon, gcx, gcy, gR);
         if (gPlaneP.visible) {
-          gCtx.font = `${gCompact ? 20 : 28}px sans-serif`;
+          const planeSz = gCompact ? 20 : 28;
+          gCtx.font = `${planeSz}px sans-serif`;
           gCtx.textAlign = "center";
           gCtx.textBaseline = "middle";
           gCtx.fillText("✈️", gPlaneP.x, gPlaneP.y);
           gCtx.textBaseline = "alphabetic";
+          gOccupied.push({ x1: gPlaneP.x - planeSz / 2, y1: gPlaneP.y - planeSz / 2, x2: gPlaneP.x + planeSz / 2, y2: gPlaneP.y + planeSz / 2 });
         }
+
+        drawGlobeLabels(gCtx, gw, gh, state.globe2.lat, state.globe2.lon, gcx, gcy, gR, gOccupied, { convergedPole: false });
 
         // --- 2. FLAT DISK FLIGHT ---
         const { ctx: fCtx, w: fw, h: fh } = fInfo;
         const { cx: fcx, cy: fcy, R: fR } = drawCleanFlatBase(fCtx, fw, fh);
+        const fOccupied = [];
 
         const pFrom = projectFlat(route.from.lat, route.from.lon, fcx, fcy, fR);
         const pTo = projectFlat(route.to.lat, route.to.lon, fcx, fcy, fR);
@@ -1978,32 +2304,40 @@
 
         // Flyover callout tag
         const fCompact = fw < 250;
-        drawCleanTag(
-          fCtx,
-          fCompact ? (state.routeIdx === 0 ? "Over North America!" : "Over Asia!") : route.flatOverLabel,
-          (pFrom.x + pTo.x) / 2,
-          (pFrom.y + pTo.y) / 2 - (fCompact ? 15 : 22),
-          "#dc2626",
-          fw,
-          fh
+        fOccupied.push(
+          drawCleanTag(
+            fCtx,
+            fCompact ? (state.routeIdx === 0 ? "Over North America!" : "Over Asia!") : route.flatOverLabel,
+            (pFrom.x + pTo.x) / 2,
+            (pFrom.y + pTo.y) / 2 - (fCompact ? 15 : 22),
+            "#dc2626",
+            fw,
+            fh
+          )
         );
 
+        const fCityR = fCompact ? 5 : 7;
         for (const [city, p] of [[route.from, pFrom], [route.to, pTo]]) {
           fCtx.beginPath();
-          fCtx.arc(p.x, p.y, fCompact ? 5 : 7, 0, Math.PI * 2);
+          fCtx.arc(p.x, p.y, fCityR, 0, Math.PI * 2);
           fCtx.fillStyle = "#0284c7";
           fCtx.fill();
           fCtx.strokeStyle = "#ffffff";
           fCtx.lineWidth = 2;
           fCtx.stroke();
-          drawCleanTag(fCtx, city.code, p.x, p.y + (fCompact ? 15 : 20), "#0284c7", fw, fh);
+          fOccupied.push({ x1: p.x - fCityR - 2, y1: p.y - fCityR - 2, x2: p.x + fCityR + 2, y2: p.y + fCityR + 2 });
+          fOccupied.push(drawCleanTag(fCtx, city.code, p.x, p.y + (fCompact ? 15 : 20), "#0284c7", fw, fh));
         }
 
-        fCtx.font = `${fCompact ? 20 : 28}px sans-serif`;
+        const fPlaneSz = fCompact ? 20 : 28;
+        fCtx.font = `${fPlaneSz}px sans-serif`;
         fCtx.textAlign = "center";
         fCtx.textBaseline = "middle";
         fCtx.fillText(flatDry ? "💥" : "✈️", curX, curY);
         fCtx.textBaseline = "alphabetic";
+        fOccupied.push({ x1: curX - fPlaneSz / 2, y1: curY - fPlaneSz / 2, x2: curX + fPlaneSz / 2, y2: curY + fPlaneSz / 2 });
+
+        drawFlatLabels(fCtx, fw, fh, fcx, fcy, fR, fOccupied);
 
         // Update Fuel Pills & Single Big Readout Under Each Map
         document.getElementById("flightTimeReadout").textContent = `${fmtHours(elapsedHours)} elapsed`;
@@ -2025,11 +2359,11 @@
 
         const gBadge = document.getElementById("globeFlightBadge");
         gBadge.textContent = `✅ LANDED ON TIME! (${route.scheduleText}) — Safe ${gFuel}% Fuel Reserve`;
-        gBadge.classList.toggle("visible", gLanded);
+        setBadgeVisible(gBadge, gLanded);
 
         const fBadge = document.getElementById("flatFlightBadge");
         fBadge.textContent = `🔥 OUT OF FUEL! Plane crashes ${route.crashRegion}!`;
-        fBadge.classList.toggle("visible", flatDry);
+        setBadgeVisible(fBadge, flatDry);
       }
 
       /* ======================================================================
@@ -2078,17 +2412,50 @@
       /* ======================================================================
          UI EVENTS: TABS, MODALS, NAMES, SLIDERS
          ====================================================================== */
+      function syncBottomLine() {
+        const el = document.getElementById("punchlineText");
+        if (state.activeTab === 1) {
+          const [n0, n1, n2] = state.travelers.map((t) => t.name);
+          el.textContent =
+            `"For the flat map to be true, a compass pointing 'South' isn't pointing to a pole at all—it means ${n0}, ${n1}, and ${n2} walking straight south end up further apart than any two cities on Earth. Yet anyone can book flights from Santiago to Sydney and watch the flight times match the shrinking bottom of a globe, not a giant ~78,000-mile outer rim."`;
+        } else {
+          const route = state.routes[state.routeIdx];
+          if (route.id === "QF28") {
+            el.textContent =
+              `"Forget compasses for a second: Qantas QF28 flies nonstop from Santiago to Sydney in 14 hours 10 minutes across open South Pacific water (7,046 miles). On the flat disk, that straight line cuts across North America for ~15,947 miles—nearly double a Boeing 787-9's max fuel range (~29 hrs needed), so the plane would run out of gas halfway there."`;
+          } else {
+            el.textContent =
+              `"Qantas QF63 flies an Airbus A380-800 nonstop from Sydney to Johannesburg in 14 hours 30 minutes over the Southern Indian Ocean (6,888 miles). On the flat disk, that same straight line stretches ~14,568 miles right over Asia—far beyond the jet's fuel range instead of landing on schedule."`;
+          }
+        }
+      }
+
       function setTab(num) {
         state.activeTab = num;
-        document.getElementById("tabBtn1").classList.toggle("active", num === 1);
-        document.getElementById("tabBtn2").classList.toggle("active", num === 2);
+        const btn1 = document.getElementById("tabBtn1");
+        const btn2 = document.getElementById("tabBtn2");
+        btn1.classList.toggle("active", num === 1);
+        btn2.classList.toggle("active", num === 2);
+        btn1.setAttribute("aria-selected", String(num === 1));
+        btn2.setAttribute("aria-selected", String(num === 2));
         document.getElementById("tabPanel1").classList.toggle("active", num === 1);
         document.getElementById("tabPanel2").classList.toggle("active", num === 2);
         document.getElementById("dockTab1").classList.toggle("active", num === 1);
         document.getElementById("dockTab2").classList.toggle("active", num === 2);
+        syncBottomLine();
       }
       document.getElementById("tabBtn1").addEventListener("click", () => setTab(1));
       document.getElementById("tabBtn2").addEventListener("click", () => setTab(2));
+
+      function openModal(modal) {
+        modal.classList.add("open");
+        modal.setAttribute("aria-hidden", "false");
+      }
+
+      function closeModal(modal) {
+        modal.classList.remove("open");
+        modal.setAttribute("aria-hidden", "true");
+      }
 
       // Edit Names Modal (hidden behind tiny gear icon)
       const nameInputs = [
@@ -2097,24 +2464,75 @@
         document.getElementById("nameInput2")
       ];
       const namesModal = document.getElementById("namesModal");
+      const guessModal = document.getElementById("guessModal");
+
+      function syncGuessUI() {
+        const entries = Object.entries(state.lockedGuesses);
+        const pill = document.getElementById("lockedGuessPill");
+        const btnLabel = document.getElementById("guessBtnLabel");
+        const target = state.travelers[state.guessTargetIdx] || state.travelers[0];
+
+        if (entries.length === 0) {
+          pill.classList.remove("visible");
+          pill.textContent = "";
+          btnLabel.textContent = `Lock ${state.travelers[0].name}'s Guess`;
+        } else if (entries.length === 1) {
+          const [idx, ans] = entries[0];
+          const name = state.travelers[Number(idx)].name;
+          pill.textContent = `🔒 ${name}: ${ans}`;
+          pill.classList.add("visible");
+          btnLabel.textContent = `Lock Guesses (1/3)`;
+        } else {
+          pill.textContent = "🔒 " + entries.map(([idx, ans]) => {
+            const shortAns = ans === "Closer Together" ? "Closer" : "Apart";
+            return `${state.travelers[Number(idx)].name}: ${shortAns}`;
+          }).join(" • ");
+          pill.classList.add("visible");
+          btnLabel.textContent = `Lock Guesses (${entries.length}/3)`;
+        }
+
+        document.getElementById("modalQuestionText").textContent =
+          `Question for ${target.name}: All 3 of you hold an old-school magnetic compass locked on Due South (180°) and drive straight without ever turning the wheel. Do you get closer together, or drift further apart?`;
+
+        const targetRow = document.getElementById("guessTargetRow");
+        targetRow.innerHTML = "";
+        state.travelers.forEach((t, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "guess-target-btn" + (idx === state.guessTargetIdx ? " active" : "");
+          const existing = state.lockedGuesses[String(idx)];
+          btn.textContent = existing ? `${t.name} ✓` : t.name;
+          btn.addEventListener("click", () => {
+            state.guessTargetIdx = idx;
+            syncGuessUI();
+          });
+          targetRow.appendChild(btn);
+        });
+
+        const summaryList = document.getElementById("guessSummaryList");
+        summaryList.innerHTML = "";
+        entries.forEach(([idx, ans]) => {
+          const chip = document.createElement("span");
+          chip.className = "guess-summary-chip";
+          chip.textContent = `${state.travelers[Number(idx)].name}: ${ans}`;
+          summaryList.appendChild(chip);
+        });
+
+        document.getElementById("clearGuessesBtn").style.display = entries.length > 0 ? "inline-block" : "none";
+      }
 
       function syncNames() {
         nameInputs.forEach((inp, i) => {
           state.travelers[i].name = inp.value.trim() || `Traveler ${i + 1}`;
         });
-        const lead = state.travelers[0].name;
-        document.getElementById("guessBtnLabel").textContent = `Lock ${lead}'s Guess`;
-        document.getElementById("modalQuestionText").textContent =
-          `Question for ${lead}: All 3 of you hold an old-school magnetic compass locked on Due South (180°) and drive straight without ever turning the wheel. Do you get closer together, or drift further apart?`;
-        if (state.lockedGuess) {
-          document.getElementById("lockedGuessPill").textContent = `🔒 ${lead}: ${state.lockedGuess}`;
-        }
+        syncGuessUI();
+        syncBottomLine();
       }
 
       nameInputs.forEach((inp) => inp.addEventListener("input", syncNames));
-      document.getElementById("openNamesBtn").addEventListener("click", () => namesModal.classList.add("open"));
-      document.getElementById("closeNamesModalBtn").addEventListener("click", () => namesModal.classList.remove("open"));
-      namesModal.addEventListener("click", (e) => { if (e.target === namesModal) namesModal.classList.remove("open"); });
+      document.getElementById("openNamesBtn").addEventListener("click", () => openModal(namesModal));
+      document.getElementById("closeNamesModalBtn").addEventListener("click", () => closeModal(namesModal));
+      namesModal.addEventListener("click", (e) => { if (e.target === namesModal) closeModal(namesModal); });
       document.getElementById("restoreNamesBtn").addEventListener("click", () => {
         nameInputs[0].value = "Spencer";
         nameInputs[1].value = "Uncle Justin";
@@ -2123,23 +2541,36 @@
       });
 
       // Lock Guess Modal
-      const guessModal = document.getElementById("guessModal");
       document.getElementById("openGuessBtn").addEventListener("click", () => {
+        const nextUnlocked = [0, 1, 2].find((i) => !state.lockedGuesses[String(i)]);
+        state.guessTargetIdx = nextUnlocked !== undefined ? nextUnlocked : 0;
         syncNames();
-        guessModal.classList.add("open");
+        openModal(guessModal);
       });
-      document.getElementById("closeGuessModalBtn").addEventListener("click", () => guessModal.classList.remove("open"));
-      guessModal.addEventListener("click", (e) => { if (e.target === guessModal) guessModal.classList.remove("open"); });
+      document.getElementById("closeGuessModalBtn").addEventListener("click", () => closeModal(guessModal));
+      guessModal.addEventListener("click", (e) => { if (e.target === guessModal) closeModal(guessModal); });
 
       function lockGuess(ans) {
-        state.lockedGuess = ans;
-        const pill = document.getElementById("lockedGuessPill");
-        pill.textContent = `🔒 ${state.travelers[0].name}: ${ans}`;
-        pill.classList.add("visible");
-        guessModal.classList.remove("open");
+        state.lockedGuesses[String(state.guessTargetIdx)] = ans;
+        saveLockedGuesses();
+        syncGuessUI();
+        closeModal(guessModal);
       }
       document.getElementById("chooseCloserBtn").addEventListener("click", () => lockGuess("Closer Together"));
       document.getElementById("chooseApartBtn").addEventListener("click", () => lockGuess("Further Apart"));
+      document.getElementById("clearGuessesBtn").addEventListener("click", () => {
+        state.lockedGuesses = {};
+        state.guessTargetIdx = 0;
+        saveLockedGuesses();
+        syncGuessUI();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          if (guessModal.classList.contains("open")) closeModal(guessModal);
+          if (namesModal.classList.contains("open")) closeModal(namesModal);
+        }
+      });
 
       // Tab 1 Sticky Slider & Play
       const latSlider = document.getElementById("latSlider");
@@ -2191,6 +2622,7 @@
         const cam = state.routes[idx].defaultCam;
         state.globe2.lat = cam.lat;
         state.globe2.lon = cam.lon;
+        syncBottomLine();
       }
 
       routeBtns[0].addEventListener("click", () => selectRoute(0));
@@ -2217,36 +2649,40 @@
          ====================================================================== */
       let lastTime = performance.now();
       function animate(now) {
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
+        try {
+          const dt = Math.min(0.05, (now - lastTime) / 1000);
+          lastTime = now;
 
-        if (state.activeTab === 1) {
-          if (state.compassPlaying) {
-            state.southProgress += dt * 11;
-            if (state.southProgress >= 90) {
-              state.southProgress = 90;
-              state.compassPlaying = false;
-              playCompassBtn.textContent = "▶ Replay";
-              playCompassBtn.classList.remove("playing");
+          if (state.activeTab === 1) {
+            if (state.compassPlaying) {
+              state.southProgress += dt * 11;
+              if (state.southProgress >= 90) {
+                state.southProgress = 90;
+                state.compassPlaying = false;
+                playCompassBtn.textContent = "▶ Replay";
+                playCompassBtn.classList.remove("playing");
+              }
+              latSlider.value = state.southProgress.toFixed(1);
             }
-            latSlider.value = state.southProgress.toFixed(1);
-          }
-          renderTab1();
-        } else {
-          if (state.flightPlaying) {
-            state.flightProgress += dt * 10;
-            if (state.flightProgress >= 100) {
-              state.flightProgress = 100;
-              state.flightPlaying = false;
-              playFlightBtn.textContent = "✈️ Replay";
-              playFlightBtn.classList.remove("playing");
+            renderTab1();
+          } else {
+            if (state.flightPlaying) {
+              state.flightProgress += dt * 10;
+              if (state.flightProgress >= 100) {
+                state.flightProgress = 100;
+                state.flightPlaying = false;
+                playFlightBtn.textContent = "✈️ Replay";
+                playFlightBtn.classList.remove("playing");
+              }
+              flightSlider.value = state.flightProgress.toFixed(1);
             }
-            flightSlider.value = state.flightProgress.toFixed(1);
+            renderTab2();
           }
-          renderTab2();
+        } catch (err) {
+          console.error("Animation frame error:", err);
+        } finally {
+          requestAnimationFrame(animate);
         }
-
-        requestAnimationFrame(animate);
       }
 
       window.onload = function () {
